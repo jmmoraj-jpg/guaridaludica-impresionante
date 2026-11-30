@@ -42,4 +42,15 @@ public class CloudinaryService {
             log.warn("No se pudo borrar la imagen {} de Cloudinary", publicId, e);
         }
     }
+
+    public ImagenSubida subir(MultipartFile archivo, String subcarpeta) throws IOException {
+        String destino = (subcarpeta != null && !subcarpeta.isBlank())
+                ? carpeta + "/" + subcarpeta
+                : carpeta;
+        Map<?, ?> r = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.asMap(
+                "asset_folder", destino,
+                "use_asset_folder_as_public_id_prefix", true,
+                "resource_type", "image"));
+        return new ImagenSubida((String) r.get("secure_url"), (String) r.get("public_id"));
+    }
 }

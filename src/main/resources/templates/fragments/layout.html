@@ -38,8 +38,11 @@
                     <li class="nav-item"><a class="nav-link" th:href="@{/#como-funciona}">Cómo funciona</a></li>
 
                     <th:block sec:authorize="!isAuthenticated()">
-                        <li class="nav-item"><a class="nav-link" th:href="@{/login}">Entrar</a></li>
-                        <li class="nav-item ms-lg-2"><a class="btn btn-pill btn-salmon" th:href="@{/registro}">Únete</a>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-pill btn-borde" th:href="@{/login}">Entrar</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-pill btn-salmon" th:href="@{/registro}">Únete</a>
                         </li>
                     </th:block>
                     <th:block sec:authorize="isAuthenticated()">
@@ -51,7 +54,6 @@
                         </li>
 
                         <!-- Solo administración -->
-                        <!-- Solo administración -->
                         <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')"
                             th:with="n=${@avisos.deEquipo()}">
                             <a class="nav-link" th:href="@{/admin}">Panel
@@ -59,11 +61,18 @@
                             </a>
                         </li>
 
-                        <li class="nav-item"><a class="nav-link" th:href="@{/perfil}"
-                                sec:authentication="name">usuario</a></li>
                         <li class="nav-item ms-lg-2">
-                            <form th:action="@{/logout}" method="post">
-                                <button type="submit" class="btn btn-pill btn-borde">Salir</button>
+                            <a class="btn btn-pill btn-borde d-inline-flex align-items-center gap-2"
+                                th:href="@{/perfil}">
+                                <img th:if="${usuarioActual != null}" th:src="@{${usuarioActual.avatarEfectivoUrl}}"
+                                    alt="Avatar de usuario" class="rounded-circle object-fit-cover"
+                                    style="width: 24px; height: 24px;">
+                                <span sec:authentication="name">usuario</span>
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <form th:action="@{/logout}" method="post" class="mb-0">
+                                <button type="submit" class="btn btn-pill btn-salmon">Salir</button>
                             </form>
                         </li>
                     </th:block>

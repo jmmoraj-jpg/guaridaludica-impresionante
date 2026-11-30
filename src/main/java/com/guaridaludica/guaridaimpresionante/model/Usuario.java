@@ -37,4 +37,23 @@ public class Usuario {
     // Cuándo aceptó la política de privacidad (vacío en los usuarios anteriores a
     // este cambio)
     private LocalDateTime fechaAceptacionPrivacidad;
+
+    @Column(length = 30)
+    private String avatarPredefinido = "avatar-01";
+
+    @Column(length = 500)
+    private String avatarUrl;
+
+    @Column(length = 255)
+    private String avatarPublicId;
+
+    public String getAvatarEfectivoUrl() {
+        if (avatarUrl != null && !avatarUrl.isBlank()) {
+            return avatarUrl;
+        }
+        String clave = (avatarPredefinido != null && !avatarPredefinido.isBlank())
+                ? avatarPredefinido
+                : "avatar-01";
+        return "/img/avatares/" + clave + ".jpg";
+    }
 }

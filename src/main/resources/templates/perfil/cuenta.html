@@ -43,70 +43,86 @@
             <!-- Columna Izquierda: Datos y Direcciones -->
             <div class="col-lg-8">
 
-                <!-- Tarjeta de Datos Personales -->
-                <div class="card auth-card mb-4 border-2 shadow-sm"
-                    style="border-color: var(--lila-claro); border-radius: 26px;">
-                    <div class="card-body p-4">
-                        <h4 class="fw-bold mb-3">👤 Información Personal</h4>
-                        <div class="row g-3">
-                            <div class="col-sm-6">
-                                <span class="text-muted small d-block">Nombre de usuario</span>
-                                <span class="fw-bold fs-5 text-dark" th:text="${usuario.nombre}">Usuario</span>
-                            </div>
-                            <div class="col-sm-6">
-                                <span class="text-muted small d-block">Correo electrónico</span>
-                                <span class="fw-bold fs-5 text-dark"
-                                    th:text="${usuario.email}">correo@example.com</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tarjeta de Direcciones de Envío con el botón que abre el modal -->
-                <div class="card auth-card border-2 shadow-sm"
-                    style="border-color: var(--menta-claro); border-radius: 26px;">
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h4 class="fw-bold mb-0">📍 Mis Direcciones de Envío</h4>
-                            <!-- Botón estilo píldora menta -->
-                            <button type="button" class="btn btn-pill btn-menta shadow-sm" data-bs-toggle="modal"
-                                data-bs-target="#modalNuevaDireccion">
-                                + Añadir dirección
-                            </button>
-                        </div>
-
-                        <!-- Listado de direcciones actuales -->
-                        <div class="row row-cols-1 row-cols-md-2 g-3">
-                            <div class="col" th:each="dir : ${direcciones}">
-                                <div class="card h-100 border-2 rounded-4 p-3 bg-white shadow-none"
-                                    th:style="${dir.principal} ? 'border-color: var(--menta); background-color: var(--crema) !important;' : 'border-color: var(--borde);'">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <h6 class="fw-bold mb-0 text-truncate" th:text="${dir.nombreDestinatario}">
-                                            Destinatario</h6>
-                                        <span class="etiqueta mat-petg" th:if="${dir.principal}">Principal</span>
-                                    </div>
-                                    <p class="card-text mb-1 text-muted small"
-                                        th:text="${dir.calle + (dir.piso != null ? ', ' + dir.piso : '')}"></p>
-                                    <p class="card-text mb-3 text-muted small"
-                                        th:text="${dir.codigoPostal + ' ' + dir.ciudad + ' (' + dir.provincia + ')'}">
-                                    </p>
-
-                                    <div class="mt-auto text-end">
-                                        <a th:href="@{/perfil/direcciones/eliminar/{id}(id=${dir.id})}"
-                                            class="btn btn-outline-danger btn-sm rounded-pill px-3"
-                                            style="font-size: 0.75rem;"
-                                            onclick="return confirm('¿Estás seguro de que deseas eliminar esta dirección de envío?');">
-                                            Eliminar
-                                        </a>
+                <<!-- Tarjeta de Datos Personales y Avatar -->
+                    <div class="card auth-card mb-4 border-2 shadow-sm"
+                        style="border-color: var(--lila-claro); border-radius: 26px;">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:src="@{${usuario.avatarEfectivoUrl}}" alt="Avatar de usuario"
+                                        class="rounded-circle border border-2 object-fit-cover shadow-sm"
+                                        style="width: 72px; height: 72px; border-color: var(--lila) !important;">
+                                    <div>
+                                        <h4 class="fw-bold mb-1">👤 Información Personal</h4>
+                                        <span class="text-muted small">Tu identidad dentro de La Guarida</span>
                                     </div>
                                 </div>
+                                <button type="button" class="btn btn-pill btn-borde" data-bs-toggle="modal"
+                                    data-bs-target="#modalCambiarAvatar">
+                                    Cambiar avatar
+                                </button>
                             </div>
-                            <div th:if="${#lists.isEmpty(direcciones)}" class="col-12 text-center py-4 text-muted">
-                                <p class="mb-0">Aún no has guardado ninguna dirección. ¡Añade una para tus envíos!</p>
+
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <span class="text-muted small d-block">Nombre de usuario</span>
+                                    <span class="fw-bold fs-5 text-dark" th:text="${usuario.nombre}">Usuario</span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted small d-block">Correo electrónico</span>
+                                    <span class="fw-bold fs-5 text-dark"
+                                        th:text="${usuario.email}">correo@example.com</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+
+                    <!-- Tarjeta de Direcciones de Envío con el botón que abre el modal -->
+                    <div class="card auth-card border-2 shadow-sm"
+                        style="border-color: var(--menta-claro); border-radius: 26px;">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="fw-bold mb-0">📍 Mis Direcciones de Envío</h4>
+                                <!-- Botón estilo píldora menta -->
+                                <button type="button" class="btn btn-pill btn-menta shadow-sm" data-bs-toggle="modal"
+                                    data-bs-target="#modalNuevaDireccion">
+                                    + Añadir dirección
+                                </button>
+                            </div>
+
+                            <!-- Listado de direcciones actuales -->
+                            <div class="row row-cols-1 row-cols-md-2 g-3">
+                                <div class="col" th:each="dir : ${direcciones}">
+                                    <div class="card h-100 border-2 rounded-4 p-3 bg-white shadow-none"
+                                        th:style="${dir.principal} ? 'border-color: var(--menta); background-color: var(--crema) !important;' : 'border-color: var(--borde);'">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="fw-bold mb-0 text-truncate" th:text="${dir.nombreDestinatario}">
+                                                Destinatario</h6>
+                                            <span class="etiqueta mat-petg" th:if="${dir.principal}">Principal</span>
+                                        </div>
+                                        <p class="card-text mb-1 text-muted small"
+                                            th:text="${dir.calle + (dir.piso != null ? ', ' + dir.piso : '')}"></p>
+                                        <p class="card-text mb-3 text-muted small"
+                                            th:text="${dir.codigoPostal + ' ' + dir.ciudad + ' (' + dir.provincia + ')'}">
+                                        </p>
+
+                                        <div class="mt-auto text-end">
+                                            <a th:href="@{/perfil/direcciones/eliminar/{id}(id=${dir.id})}"
+                                                class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                                                style="font-size: 0.75rem;"
+                                                onclick="return confirm('¿Estás seguro de que deseas eliminar esta dirección de envío?');">
+                                                Eliminar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:if="${#lists.isEmpty(direcciones)}" class="col-12 text-center py-4 text-muted">
+                                    <p class="mb-0">Aún no has guardado ninguna dirección. ¡Añade una para tus envíos!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
             </div>
 
             <!-- Columna Derecha: Zona de Peligro -->
@@ -208,6 +224,61 @@
         </div>
     </div>
 
+    <!-- MODAL DE BOOTSTRAP PARA CAMBIAR AVATAR -->
+    <div class="modal fade" id="modalCambiarAvatar" tabindex="-1" aria-labelledby="modalCambiarAvatarLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-2 shadow"
+                style="border-color: var(--borde); border-radius: 26px; background-color: var(--crema);">
+                <div class="modal-header border-0 pb-0 px-4 pt-4">
+                    <h5 class="modal-title fw-bold" id="modalCambiarAvatarLabel">🎨 Elige o sube tu avatar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form th:action="@{/perfil/avatar}" method="post" enctype="multipart/form-data">
+
+                        <p class="small fw-bold mb-2">1. Colección de 12 avatares predefinidos</p>
+                        <div class="row row-cols-3 row-cols-sm-4 row-cols-md-6 g-2 mb-4">
+                            <div class="col" th:each="num : ${#numbers.sequence(1, 12)}"
+                                th:with="codigo=${num < 10 ? 'avatar-0' + num : 'avatar-' + num}">
+                                <input type="radio" class="btn-check avatar-radio" name="avatarPredefinido"
+                                    th:id="${codigo}" th:value="${codigo}"
+                                    th:checked="${usuario.avatarPredefinido == codigo}">
+                                <label
+                                    class="btn btn-outline-secondary w-100 p-2 rounded-4 d-flex flex-column align-items-center"
+                                    th:for="${codigo}">
+                                    <img th:src="@{'/img/avatares/' + ${codigo} + '.jpg'}" th:alt="${codigo}"
+                                        class="rounded-circle object-fit-cover" style="width: 52px; height: 52px;">
+                                </label>
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="mb-3">
+                            <label for="archivoAvatar" class="form-label small fw-bold">
+                                2. O sube tu propia imagen (máx. 2 MB)
+                            </label>
+                            <input type="file" class="form-control border-2" id="archivoAvatar" name="archivoAvatar"
+                                accept="image/*"
+                                style="border-color: var(--borde); border-radius: 14px; background: #fff;">
+                            <div class="form-text">Se guardará en Cloudinary y reemplazará la selección predefinida.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-2">
+                            <button type="button" class="btn btn-pill btn-borde"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-pill btn-menta">Guardar avatar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+ 
+    <script th:src="@{/js/cuenta.js}"></script>
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 
