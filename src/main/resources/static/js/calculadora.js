@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputCosteProduccion = document.getElementById("inputCosteProduccion");
     const inputMargenBeneficio = document.getElementById("inputMargenBeneficio");
     const inputPrecioSugerido = document.getElementById("inputPrecioSugerido");
+    const inputExtrasGuardado = document.getElementById("inputExtrasGuardado");
     const btnGuardarCalculo = document.getElementById("btnGuardarCalculo");
 
     // Guardamos las opciones HTML del inventario de filamentos del primer select antes de alterar nada
@@ -172,6 +173,9 @@ document.addEventListener("DOMContentLoaded", () => {
             inputCosteProduccion.value = costeTotal.toFixed(2);
             inputMargenBeneficio.value = margen;
             inputPrecioSugerido.value = precioFinal.toFixed(2);
+            if (inputExtrasGuardado) {
+                inputExtrasGuardado.value = extras.toFixed(2);
+            }
 
             if (selectPieza.value && selectPieza.value !== "") {
                 btnGuardarCalculo.removeAttribute("disabled");
@@ -245,6 +249,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const margenGuardado = parseFloat(opcion.dataset.margen);
         inputMargen.value = !isNaN(margenGuardado) ? margenGuardado : MARGEN_DEFECTO;
 
+        const extrasGuardados = parseFloat(opcion.dataset.extras);
+        inputExtras.value = !isNaN(extrasGuardados) ? extrasGuardados : 0;
+
         const filamentosData = opcion.dataset.filamentos;
         if (filamentosData && filamentosData.trim() !== "") {
             listaFilamentos.innerHTML = "";
@@ -286,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
             selectPieza.dispatchEvent(new Event("change"));
         }
     }
-    
+
     actualizarBotonesQuitar();
     calcular();
 });

@@ -51,6 +51,9 @@ public class Producto {
 
     @DecimalMin(value = "0.0", message = "No puede ser negativo")
     private Double precioSugerido;
+    
+    @DecimalMin(value = "0.0", message = "No puede ser negativo")
+    private Double extras;
 
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductoFilamento> filamentosUsados = new ArrayList<>();

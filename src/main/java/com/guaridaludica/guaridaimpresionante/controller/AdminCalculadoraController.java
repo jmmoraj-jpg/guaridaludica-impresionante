@@ -41,6 +41,7 @@ public class AdminCalculadoraController {
             @RequestParam("costeProduccion") Double costeProduccion,
             @RequestParam("margenBeneficio") Double margenBeneficio,
             @RequestParam("precioSugerido") Double precioSugerido,
+            @RequestParam(name = "extras", required = false, defaultValue = "0.0") Double extras,
             RedirectAttributes redirectAttributes) {
 
         Optional<Producto> productoOpt = productoRepository.findById(productoId);
@@ -49,6 +50,7 @@ public class AdminCalculadoraController {
             producto.setCosteProduccion(costeProduccion);
             producto.setMargenBeneficioAplicado(margenBeneficio);
             producto.setPrecioSugerido(precioSugerido);
+            producto.setExtras(extras);
 
             productoRepository.save(producto);
             redirectAttributes.addFlashAttribute("exito",
