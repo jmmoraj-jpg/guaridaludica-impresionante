@@ -21,3 +21,8 @@
 }
 .error-campo { color: #b3402a; font-size: .88rem; margin-top: .3rem; }
 .auth .auth-card { border: 3px solid var(--lila-claro); }
+
+.input-email-destacado:focus {
+    border-color: var(--lila) !important;
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--lila) 28%, transparent) !important;
+}

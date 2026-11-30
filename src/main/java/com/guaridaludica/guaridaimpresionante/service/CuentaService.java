@@ -18,7 +18,6 @@ import java.util.Optional;
 @Service
 public class CuentaService {
 
-    // Solicitudes que ya están en marcha: no se puede borrar la cuenta con ellas abiertas
     private static final List<EstadoConversacion> EN_CURSO = List.of(
             EstadoConversacion.SOLICITADA,
             EstadoConversacion.ACEPTADA,
@@ -29,15 +28,18 @@ public class CuentaService {
     private final FavoritoRepository favoritoRepository;
     private final ConversacionRepository conversacionRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CloudinaryService cloudinaryService;
 
     public CuentaService(UsuarioRepository usuarioRepository,
             FavoritoRepository favoritoRepository,
             ConversacionRepository conversacionRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            CloudinaryService cloudinaryService) {
         this.usuarioRepository = usuarioRepository;
         this.favoritoRepository = favoritoRepository;
         this.conversacionRepository = conversacionRepository;
         this.passwordEncoder = passwordEncoder;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @Transactional
@@ -59,6 +61,8 @@ public class CuentaService {
                     "Tienes solicitudes en curso. Cancélalas (si aún se puede) o espera a que se entreguen.");
         }
 
+        String avatarPublicId = usuario.getAvatarPublicId();
+
         favoritoRepository.deleteByUsuarioId(usuario.getId());
 
         // Los mensajes se borran solos por el cascade de Conversacion
@@ -69,5 +73,9 @@ public class CuentaService {
         conversacionRepository.flush();
 
         usuarioRepository.delete(usuario);
+
+        if (avatarPublicId != null && !avatarPublicId.isBlank()) {
+            cloudinaryService.borrar(avatarPublicId);
+        }
     }
 }

@@ -19,11 +19,11 @@
 
                 <form th:action="@{/login}" method="post">
                     <div class="mb-3">
-                        <label for="email" class="form-label fw-semibold">Correo electrónico</label>
-                        <input type="email" id="email" name="email" autocomplete="email" class="form-control border-2"
+                        <label for="email" class="form-label fw-bold">Correo electrónico</label>
+                        <input type="email" id="email" name="email" autocomplete="email"
+                            class="form-control form-control-lg border-2 input-email-destacado"
                             style="border-color: var(--borde); border-radius: 14px;" placeholder="tu@correo.com"
                             required autofocus>
-                        <div class="form-text">El email con el que te registraste en La Guarida.</div>
                     </div>
                     <div class="mb-3">
                         <label for="password">Contraseña</label>
