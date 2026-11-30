@@ -32,8 +32,17 @@
                         <tbody>
                             <tr th:each="u : ${usuarios}">
                                 <td>
-                                    <div class="fw-semibold" th:text="${u.nombre}">Nombre</div>
-                                    <div class="text-secondary small" th:text="${u.email}">usuario@email.com</div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img th:src="@{${u != null and u.avatarEfectivoUrl != null ? u.avatarEfectivoUrl : '/img/avatares/avatar-01.jpg'}}"
+                                            th:alt="'Avatar de ' + (${u != null ? u.nombre : 'usuario'})"
+                                            class="rounded-circle object-fit-cover flex-shrink-0 border"
+                                            style="width: 32px; height: 32px;">
+                                        <div>
+                                            <div class="fw-semibold" th:text="${u.nombre}">Nombre</div>
+                                            <div class="small text-secondary" th:text="${u.email}">correo@ejemplo.com
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>
                                     <span class="badge bg-primary" th:text="${u.rol}">USUARIO</span>
@@ -56,7 +65,7 @@
         </div>
     </div>
 
-    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: footer}"></th:block>
 
 </body>
 
