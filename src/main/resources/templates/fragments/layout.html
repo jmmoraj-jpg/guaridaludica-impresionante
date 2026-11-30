@@ -83,8 +83,32 @@
 
     <th:block th:fragment="footer">
         <footer class="pie">
-            <p th:text="${@environment.getProperty('app.banner.advertencia')}">Advertencia</p>
-            <p><a th:href="@{/privacidad}">Política de privacidad</a></p>
+            <div class="container">
+                <p class="fw-semibold mb-2" th:text="${@environment.getProperty('app.banner.advertencia')}">
+                    Proyecto sin ánimo de lucro: esto no es una tienda. Las piezas se ofrecen como apoyo al creador para
+                    cubrir el filamento y mantener la impresora.
+                </p>
+
+                <p class="small mb-2">
+                    ¿Tienes dudas o quieres escribirnos directamente?
+                    <a href="mailto:laguaridaludica@gmail.com">laguaridaludica@gmail.com</a>
+                </p>
+
+                <p class="small mb-2 d-flex flex-wrap justify-content-center gap-3">
+                    <a th:href="@{/#catalogo}">Catálogo</a>
+                    <a th:href="@{/#como-funciona}">Cómo funciona</a>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Entrar</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/conversaciones}">Mis mensajes</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/perfil}">Mi cuenta</a>
+                    <a th:href="@{/privacidad}">Política de privacidad</a>
+                </p>
+
+                <p class="small text-secondary mb-0">
+                    © <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2026</span> La Guarida Maker · Hecho
+                    capa a capa con mimo
+                </p>
+            </div>
+
             <script th:src="@{/js/animaciones.js}"></script>
             <script th:src="@{/js/favoritos.js}"></script>
         </footer>
