@@ -309,3 +309,20 @@
     line-height: 1.35;
     color: var(--gris);
 }
+
+.burbuja-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.burbuja-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}

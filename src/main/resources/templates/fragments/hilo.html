@@ -107,13 +107,18 @@
             <div class="burbuja" th:each="m : ${conv.mensajes}"
                 th:classappend="${m.deLaGuarida == vistaGuarida} ? 'burbuja-mia' : 'burbuja-otro'">
                 <span th:text="${m.texto}">Texto</span>
-                <small>
-                    <span th:text="${(vistaGuarida ? m.autor.nombre : (m.deLaGuarida ? 'La Guarida' : 'Tú'))
-                        + ' · ' + #temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">Autor · fecha</span>
-                    <span th:if="${m.deLaGuarida == vistaGuarida}" class="ms-1"
-                        th:text="${m.leido} ? '· ✓✓ Leído' : '· ✓ Enviado'"
-                        th:title="${m.leido} ? 'Leído' : 'Aún no leído'">· ✓ Enviado</span>
-                </small>
+                <div class="burbuja-meta">
+                    <img th:src="@{${m.autor != null ? m.autor.avatarEfectivoUrl : '/img/avatares/avatar-01.png'}}"
+                        th:alt="'Avatar de ' + (${m.autor != null ? m.autor.nombre : (m.deLaGuarida ? 'La Guarida' : 'Usuario')})"
+                        class="burbuja-avatar">
+                    <small class="m-0">
+                        <span th:text="${(vistaGuarida ? m.autor.nombre : (m.deLaGuarida ? 'La Guarida' : 'Tú'))
+                            + ' · ' + #temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">Autor · fecha</span>
+                        <span th:if="${m.deLaGuarida == vistaGuarida}" class="ms-1"
+                            th:text="${m.leido} ? '· ✓✓ Leído' : '· ✓ Enviado'"
+                            th:title="${m.leido} ? 'Leído' : 'Aún no leído'">· ✓ Enviado</span>
+                    </small>
+                </div>
             </div>
         </div>
 
