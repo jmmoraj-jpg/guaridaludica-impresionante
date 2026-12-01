@@ -41,17 +41,27 @@
                         <tbody>
                             <tr th:each="c : ${conversaciones}">
                                 <td>
-                                    <span class="nuevo-punto" th:if="${c.sinLeerGuarida}" title="Sin responder"></span>
-                                    <span th:text="${c.usuario.nombre}">Nombre</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="nuevo-punto" th:if="${c.sinLeerGuarida}"
+                                            title="Sin responder"></span>
+                                        <img th:src="@{${c.usuario != null ? c.usuario.avatarEfectivoUrl : '/img/avatares/avatar-01.jpg'}}"
+                                            th:alt="'Avatar de ' + (${c.usuario != null ? c.usuario.nombre : 'Usuario'})"
+                                            class="rounded-circle object-fit-cover flex-shrink-0 border"
+                                            style="width: 32px; height: 32px;">
+                                        <span
+                                            th:text="${c.usuario != null ? c.usuario.nombre : 'Usuario'}">Nombre</span>
+                                    </div>
                                 </td>
-                                <td th:text="${c.producto != null ? c.producto.nombre : '💡 Solicitud Personalizada'}">Pieza
+                                <td th:text="${c.producto != null ? c.producto.nombre : '💡 Solicitud Personalizada'}">
+                                    Pieza
                                 </td>
                                 <td>
                                     <span class="etiqueta" th:text="${c.estado.etiqueta}"
                                         th:classappend="${'estado-' + #strings.toLowerCase(c.estado.name())}">Consulta</span>
                                 </td>
                                 <td class="text-secondary small" th:text="${c.ultimoResumen}">Resumen</td>
-                                <td class="small" th:text="${#temporals.format(c.ultimaActividad, 'dd/MM/yyyy HH:mm')}">fecha
+                                <td class="small" th:text="${#temporals.format(c.ultimaActividad, 'dd/MM/yyyy HH:mm')}">
+                                    fecha
                                 </td>
                                 <td class="text-end">
                                     <a th:href="@{/admin/mensajes/{id}(id=${c.id})}"
