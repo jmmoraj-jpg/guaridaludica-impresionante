@@ -115,4 +115,70 @@ public class VentaService {
 
         ventaRepository.save(venta);
     }
+
+    public Venta obtenerPorId(Long id) {
+        return ventaRepository.findById(id).orElse(null);
+    }
+
+    @Transactional
+    public boolean actualizarVenta(Long id, String conceptoManual, int unidades, BigDecimal precioTotal) {
+        Venta venta = ventaRepository.findById(id).orElse(null);
+        if (venta == null) {
+            return false;
+        }
+
+        int nuevasUds = Math.max(1, unidades);
+        int anterioresUds = Math.max(1, venta.getUnidades() != null ? venta.getUnidades() : 1);
+        int diferenciaUds = nuevasUds - anterioresUds;
+
+        String conceptoFinal = (conceptoManual != null && !conceptoManual.isBlank())
+                ? conceptoManual.trim()
+                : (venta.getProducto() != null ? venta.getProducto().getNombre() : "Venta");
+
+        BigDecimal precioFinal = precioTotal != null
+                ? precioTotal.setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+
+        Producto producto = venta.getProducto();
+        if (producto != null) {
+            if (diferenciaUds != 0) {
+                int stockActual = producto.getStock() != null ? producto.getStock() : 0;
+                int nuevoStock = Math.max(0, stockActual - diferenciaUds);
+                producto.setStock(nuevoStock);
+                productoRepository.save(producto);
+            }
+            if (producto.getCosteProduccion() != null) {
+                BigDecimal costeUnitario = BigDecimal.valueOf(producto.getCosteProduccion())
+                        .setScale(2, RoundingMode.HALF_UP);
+                venta.setCosteEstimado(costeUnitario.multiply(BigDecimal.valueOf(nuevasUds))
+                        .setScale(2, RoundingMode.HALF_UP));
+            }
+        }
+
+        venta.setConcepto(conceptoFinal);
+        venta.setUnidades(nuevasUds);
+        venta.setPrecioTotal(precioFinal);
+
+        ventaRepository.save(venta);
+        return true;
+    }
+
+    @Transactional
+    public boolean eliminarVenta(Long id) {
+        Venta venta = ventaRepository.findById(id).orElse(null);
+        if (venta == null) {
+            return false;
+        }
+
+        Producto producto = venta.getProducto();
+        int uds = venta.getUnidades() != null ? venta.getUnidades() : 0;
+        if (producto != null && uds > 0) {
+            int stockActual = producto.getStock() != null ? producto.getStock() : 0;
+            producto.setStock(stockActual + uds);
+            productoRepository.save(producto);
+        }
+
+        ventaRepository.delete(venta);
+        return true;
+    }
 }

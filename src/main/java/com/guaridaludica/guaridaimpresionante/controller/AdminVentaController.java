@@ -10,6 +10,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -97,6 +98,47 @@ public class AdminVentaController {
         }
         ventaService.registrarVentaManual(productoId, concepto, unidades, precioTotal, descontarStock);
         redirect.addFlashAttribute("mensaje", "Venta registrada correctamente.");
+        return "redirect:/admin/ventas";
+    }
+
+    @GetMapping("/{id}/editar")
+    public String mostrarEditar(@PathVariable Long id, Model model, RedirectAttributes redirect) {
+        Venta venta = ventaService.obtenerPorId(id);
+        if (venta == null) {
+            redirect.addFlashAttribute("error", "La venta indicada no existe.");
+            return "redirect:/admin/ventas";
+        }
+        model.addAttribute("venta", venta);
+        return "admin/venta-form";
+    }
+
+    @PostMapping("/{id}/editar")
+    public String guardarEdicion(@PathVariable Long id,
+            @RequestParam(required = false) String concepto,
+            @RequestParam(defaultValue = "1") int unidades,
+            @RequestParam BigDecimal precioTotal,
+            RedirectAttributes redirect) {
+        if (precioTotal == null || precioTotal.compareTo(BigDecimal.ZERO) < 0) {
+            redirect.addFlashAttribute("error", "Indica un importe válido.");
+            return "redirect:/admin/ventas/" + id + "/editar";
+        }
+        boolean actualizada = ventaService.actualizarVenta(id, concepto, unidades, precioTotal);
+        if (!actualizada) {
+            redirect.addFlashAttribute("error", "No se ha podido actualizar la venta.");
+            return "redirect:/admin/ventas";
+        }
+        redirect.addFlashAttribute("mensaje", "Venta actualizada correctamente.");
+        return "redirect:/admin/ventas";
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(@PathVariable Long id, RedirectAttributes redirect) {
+        boolean eliminada = ventaService.eliminarVenta(id);
+        if (!eliminada) {
+            redirect.addFlashAttribute("error", "No se ha podido eliminar la venta.");
+            return "redirect:/admin/ventas";
+        }
+        redirect.addFlashAttribute("mensaje", "Venta eliminada y stock restaurado si aplicaba.");
         return "redirect:/admin/ventas";
     }
 }
