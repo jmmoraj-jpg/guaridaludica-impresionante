@@ -62,7 +62,7 @@
                             <select id="productoId" name="productoId" class="form-select">
                                 <option value="">-- Venta libre / sin pieza --</option>
                                 <option th:each="p : ${productos}" th:value="${p.id}"
-                                    th:attr="data-precio=${p.precioSugerido}, data-stock=${p.stock != null ? p.stock : 0}"
+                                    th:attr="data-precio-sugerido=${p.precioSugerido != null ? p.precioSugerido : 0}, data-stock=${p.stock != null ? p.stock : 0}"
                                     th:text="${p.nombre + ' (Stock: ' + (p.stock != null ? p.stock : 0) + ' uds.)'}">
                                     Pieza
                                 </option>
