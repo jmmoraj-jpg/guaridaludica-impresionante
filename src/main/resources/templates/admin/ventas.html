@@ -61,10 +61,15 @@
                             <label for="productoId" class="form-label">Pieza del catálogo (opcional)</label>
                             <select id="productoId" name="productoId" class="form-select">
                                 <option value="">-- Venta libre / sin pieza --</option>
-                                <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre}"
-                                    th:data-precio-sugerido="${p.precioSugerido != null ? p.precioSugerido : 0}">Pieza
+                                <option th:each="p : ${productos}" th:value="${p.id}"
+                                    th:attr="data-precio=${p.precioSugerido}, data-stock=${p.stock != null ? p.stock : 0}"
+                                    th:text="${p.nombre + ' (Stock: ' + (p.stock != null ? p.stock : 0) + ' uds.)'}">
+                                    Pieza
                                 </option>
                             </select>
+                            <div id="avisoStockVenta" class="form-text text-danger d-none">
+                                Las unidades superan el stock disponible de esta pieza.
+                            </div>
                         </div>
                         <div class="col-md-6 col-xl-3">
                             <label for="concepto" class="form-label">Concepto / nota</label>
