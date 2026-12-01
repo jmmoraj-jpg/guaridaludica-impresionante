@@ -96,7 +96,11 @@ public class AdminVentaController {
             redirect.addFlashAttribute("error", "Indica un importe válido.");
             return "redirect:/admin/ventas";
         }
-        ventaService.registrarVentaManual(productoId, concepto, unidades, precioTotal, descontarStock);
+        boolean registrada = ventaService.registrarVentaManual(productoId, concepto, unidades, precioTotal, descontarStock);
+        if (!registrada) {
+            redirect.addFlashAttribute("error", "No hay stock suficiente para registrar esa venta.");
+            return "redirect:/admin/ventas";
+        }
         redirect.addFlashAttribute("mensaje", "Venta registrada correctamente.");
         return "redirect:/admin/ventas";
     }

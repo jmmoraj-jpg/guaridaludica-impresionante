@@ -71,8 +71,8 @@ public class VentaService {
         ventaRepository.save(venta);
     }
 
-    @Transactional
-    public void registrarVentaManual(Long productoId, String conceptoManual, int unidades,
+   @Transactional
+    public boolean registrarVentaManual(Long productoId, String conceptoManual, int unidades,
             BigDecimal precioTotal, boolean descontarStock) {
         int uds = Math.max(1, unidades);
         Producto producto = null;
@@ -84,6 +84,10 @@ public class VentaService {
         if (productoId != null) {
             producto = productoRepository.findById(productoId).orElse(null);
             if (producto != null) {
+                int stockActual = producto.getStock() != null ? producto.getStock() : 0;
+                if (descontarStock && stockActual < uds) {
+                    return false;
+                }
                 if (conceptoManual == null || conceptoManual.isBlank()) {
                     conceptoFinal = producto.getNombre();
                 }
@@ -92,9 +96,7 @@ public class VentaService {
                             .setScale(2, RoundingMode.HALF_UP);
                 }
                 if (descontarStock) {
-                    int stockActual = producto.getStock() != null ? producto.getStock() : 0;
-                    int nuevoStock = Math.max(0, stockActual - uds);
-                    producto.setStock(nuevoStock);
+                    producto.setStock(stockActual - uds);
                     productoRepository.save(producto);
                 }
             }
@@ -114,6 +116,7 @@ public class VentaService {
         venta.setOrigen("MANUAL");
 
         ventaRepository.save(venta);
+        return true;
     }
 
     public Venta obtenerPorId(Long id) {
@@ -141,10 +144,16 @@ public class VentaService {
 
         Producto producto = venta.getProducto();
         if (producto != null) {
-            if (diferenciaUds != 0) {
+            if (diferenciaUds > 0) {
                 int stockActual = producto.getStock() != null ? producto.getStock() : 0;
-                int nuevoStock = Math.max(0, stockActual - diferenciaUds);
-                producto.setStock(nuevoStock);
+                if (stockActual < diferenciaUds) {
+                    return false;
+                }
+                producto.setStock(stockActual - diferenciaUds);
+                productoRepository.save(producto);
+            } else if (diferenciaUds < 0) {
+                int stockActual = producto.getStock() != null ? producto.getStock() : 0;
+                producto.setStock(stockActual + Math.abs(diferenciaUds));
                 productoRepository.save(producto);
             }
             if (producto.getCosteProduccion() != null) {
