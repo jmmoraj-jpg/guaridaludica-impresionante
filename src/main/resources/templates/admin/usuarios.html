@@ -51,6 +51,9 @@
                                     th:text="${u.fechaAceptacionPrivacidad != null ? #temporals.format(u.fechaAceptacionPrivacidad, 'dd-MM-yyyy HH:mm') : 'N/D'}">
                                     -</td>
                                 <td class="text-end text-nowrap">
+                                    <a th:href="@{/admin/usuarios/{id}(id=${u.id})}"
+                                        class="btn btn-sm btn-pill btn-borde">Ver ficha</a>
+
                                     <form th:action="@{/admin/usuarios/eliminar/{id}(id=${u.id})}" method="post"
                                         class="d-inline"
                                         onsubmit="return confirm('¿Seguro que deseas eliminar este usuario y todos sus datos (favoritos, direcciones, conversaciones)?');">

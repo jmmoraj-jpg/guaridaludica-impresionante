@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Detalle de Usuario')}"></head>
+
+<body>
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="container py-4">
+        <div class="admin-shell">
+            <aside th:replace="~{fragments/admin-layout :: sidebar('usuarios')}"></aside>
+
+            <main class="admin-contenido">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="mb-0">Ficha de usuario</h2>
+                    <a th:href="@{/admin/usuarios}" class="btn btn-sm btn-pill btn-borde">Volver al listado</a>
+                </div>
+
+                <!-- Datos del cliente -->
+                <div class="auth-card mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img th:src="@{${usuario.avatarEfectivoUrl}}" th:alt="'Avatar de ' + ${usuario.nombre}"
+                                class="rounded-circle object-fit-cover flex-shrink-0 border"
+                                style="width: 56px; height: 56px;">
+                            <div>
+                                <h4 class="mb-1" th:text="${usuario.nombre}">Nombre</h4>
+                                <div class="text-secondary small" th:text="${usuario.email}">correo@ejemplo.com</div>
+                                <div class="mt-1">
+                                    <span class="badge bg-primary" th:text="${usuario.rol}">USUARIO</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/admin/usuarios/eliminar/{id}(id=${usuario.id})}" method="post"
+                            onsubmit="return confirm('¿Seguro que deseas eliminar este usuario y todos sus datos (favoritos, direcciones, conversaciones)?');">
+                            <button type="submit" class="btn btn-sm btn-pill btn-borde">Eliminar cuenta</button>
+                        </form>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="row g-3 small">
+                        <div class="col-md-6">
+                            <span class="text-secondary">Fecha de registro:</span>
+                            <strong
+                                th:text="${usuario.fechaRegistro != null ? #temporals.format(usuario.fechaRegistro, 'dd-MM-yyyy HH:mm') : 'N/D'}">-</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-secondary">Política de privacidad aceptada:</span>
+                            <strong
+                                th:text="${usuario.fechaAceptacionPrivacidad != null ? #temporals.format(usuario.fechaAceptacionPrivacidad, 'dd-MM-yyyy HH:mm') : 'N/D'}">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direcciones del cliente -->
+                <div class="auth-card">
+                    <h5 class="mb-3">Direcciones de entrega / recogida</h5>
+
+                    <div th:if="${#lists.isEmpty(direcciones)}" class="text-secondary small">
+                        Este usuario no tiene direcciones guardadas.
+                    </div>
+
+                    <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(direcciones)}">
+                        <div th:each="d : ${direcciones}" class="border rounded-3 p-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong th:text="${d.nombreDestinatario}">Destinatario</strong>
+                                <span class="badge bg-success" th:if="${d.principal}">Principal</span>
+                            </div>
+                            <div class="small" th:text="${d.calle}">Calle y número</div>
+                            <div class="small text-secondary"
+                                th:if="${d.piso != null and !#strings.isEmpty(#strings.trim(d.piso))}"
+                                th:text="'Piso / puerta: ' + ${#strings.trim(d.piso)}">Piso</div>
+                            <div class="small text-secondary"
+                                th:text="${d.codigoPostal + ' - ' + d.ciudad + ' (' + d.provincia + ')'}">CP - Ciudad
+                                (Provincia)</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+
+</body>
+
+</html>

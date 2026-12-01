@@ -60,4 +60,15 @@ public class AdminUsuarioService {
             usuarioRepository.delete(usuario);
         }
     }
+
+    public Usuario obtenerUsuarioPorId(Long usuarioId) {
+        return usuarioRepository.findById(usuarioId).orElse(null);
+    }
+
+    public List<Direccion> obtenerDireccionesDeUsuario(Usuario usuario) {
+        if (usuario == null) {
+            return List.of();
+        }
+        return direccionRepository.findByUsuario(usuario);
+    }
 }

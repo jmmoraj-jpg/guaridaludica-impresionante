@@ -1,5 +1,6 @@
 package com.guaridaludica.guaridaimpresionante.controller;
 
+import com.guaridaludica.guaridaimpresionante.model.Usuario;
 import com.guaridaludica.guaridaimpresionante.service.AdminUsuarioService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,5 +35,17 @@ public class AdminUsuarioController {
             redirectAttributes.addFlashAttribute("error", "No se pudo eliminar el usuario debido a datos asociados.");
         }
         return "redirect:/admin/usuarios";
+    }
+
+    @GetMapping("/{id}")
+    public String verDetalle(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Usuario usuario = adminUsuarioService.obtenerUsuarioPorId(id);
+        if (usuario == null) {
+            redirectAttributes.addFlashAttribute("error", "El usuario indicado no existe.");
+            return "redirect:/admin/usuarios";
+        }
+        model.addAttribute("usuario", usuario);
+        model.addAttribute("direcciones", adminUsuarioService.obtenerDireccionesDeUsuario(usuario));
+        return "admin/usuario-detalle";
     }
 }
