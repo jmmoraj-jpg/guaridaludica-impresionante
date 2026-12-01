@@ -1,11 +1,20 @@
 package com.guaridaludica.guaridaimpresionante.controller;
 
 import com.guaridaludica.guaridaimpresionante.model.Filamento;
+import com.guaridaludica.guaridaimpresionante.model.Producto;
+import com.guaridaludica.guaridaimpresionante.model.ProductoFilamento;
+import com.guaridaludica.guaridaimpresionante.model.Venta;
 import com.guaridaludica.guaridaimpresionante.repository.FilamentoRepository;
+import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
+import com.guaridaludica.guaridaimpresionante.repository.VentaRepository;
 import com.guaridaludica.guaridaimpresionante.service.FilamentoService;
 import com.guaridaludica.guaridaimpresionante.util.Paginas;
 
 import jakarta.validation.Valid;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,11 +35,17 @@ public class AdminFilamentoController {
 
     private final FilamentoRepository filamentoRepository;
     private final FilamentoService filamentoService;
+    private final ProductoRepository productoRepository;
+    private final VentaRepository ventaRepository;
 
     public AdminFilamentoController(FilamentoRepository filamentoRepository,
-            FilamentoService filamentoService) {
+            FilamentoService filamentoService,
+            ProductoRepository productoRepository,
+            VentaRepository ventaRepository) {
         this.filamentoRepository = filamentoRepository;
         this.filamentoService = filamentoService;
+        this.productoRepository = productoRepository;
+        this.ventaRepository = ventaRepository;
     }
 
     @GetMapping
@@ -55,7 +70,38 @@ public class AdminFilamentoController {
                     : filamentoRepository.findByNombreContainingIgnoreCase(busqueda, pageable);
         });
 
+        List<Filamento> todosFilamentos = filamentoRepository.findAll(Sort.by("nombre").ascending());
+        Map<Long, Double> gastadosMap = calcularGramosGastadosPorFilamento();
+        Map<Long, Double> costeGastadoMap = new HashMap<>();
+
+        double totalGramosGastados = 0.0;
+        double totalCosteGastado = 0.0;
+        long filamentosConConsumo = 0;
+        long filamentosAlertaReposicion = 0;
+
+        for (Filamento f : todosFilamentos) {
+            double g = gastadosMap.getOrDefault(f.getId(), 0.0);
+            totalGramosGastados += g;
+            if (g > 0.0) {
+                filamentosConConsumo++;
+            }
+            if (g >= 800.0) {
+                filamentosAlertaReposicion++;
+            }
+            double precioKg = f.getPrecioPorKg() != null ? f.getPrecioPorKg() : 0.0;
+            double coste = (g / 1000.0) * precioKg;
+            costeGastadoMap.put(f.getId(), coste);
+            totalCosteGastado += coste;
+        }
+
         model.addAttribute("filamentos", page.getContent());
+        model.addAttribute("todosFilamentosResumen", todosFilamentos);
+        model.addAttribute("gramosGastados", gastadosMap);
+        model.addAttribute("costeGastado", costeGastadoMap);
+        model.addAttribute("totalGramosGastados", totalGramosGastados);
+        model.addAttribute("totalCosteGastado", totalCosteGastado);
+        model.addAttribute("filamentosConConsumo", filamentosConConsumo);
+        model.addAttribute("filamentosAlertaReposicion", filamentosAlertaReposicion);
         Paginas.atributos(model, page);
         model.addAttribute("q", busqueda);
         model.addAttribute("extraPaginacion", Paginas.extraBusqueda(busqueda));
@@ -105,5 +151,36 @@ public class AdminFilamentoController {
     public String cambiarEstado(@PathVariable Long id) {
         filamentoService.cambiarEstado(id);
         return "redirect:/admin/filamentos";
+    }
+
+    private Map<Long, Double> calcularGramosGastadosPorFilamento() {
+        Map<Long, Integer> unidadesVendidasPorProducto = new HashMap<>();
+        for (Venta v : ventaRepository.findAll()) {
+            if (v.getProducto() != null && v.getProducto().getId() != null) {
+                int uds = v.getUnidades() != null ? v.getUnidades() : 0;
+                unidadesVendidasPorProducto.merge(v.getProducto().getId(), uds, Integer::sum);
+            }
+        }
+
+        Map<Long, Double> consumidos = new HashMap<>();
+        for (Producto p : productoRepository.findAll()) {
+            if (p.getFilamentosUsados() == null || p.getFilamentosUsados().isEmpty()) {
+                continue;
+            }
+            int stock = p.getStock() != null ? Math.max(0, p.getStock()) : 0;
+            int vendidas = unidadesVendidasPorProducto.getOrDefault(p.getId(), 0);
+            int unidadesConsumidas = stock + vendidas;
+            if (unidadesConsumidas <= 0) {
+                continue;
+            }
+
+            for (ProductoFilamento pf : p.getFilamentosUsados()) {
+                if (pf.getFilamento() != null && pf.getFilamento().getId() != null && pf.getGramos() != null) {
+                    double gramos = pf.getGramos() * unidadesConsumidas;
+                    consumidos.merge(pf.getFilamento().getId(), gramos, Double::sum);
+                }
+            }
+        }
+        return consumidos;
     }
 }
