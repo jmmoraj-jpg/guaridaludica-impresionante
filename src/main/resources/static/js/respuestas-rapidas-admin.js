@@ -44,7 +44,7 @@
         document.querySelector('form[action*="/mensajes/"] textarea, form textarea');
 
     const formatearTexto = (plantillaTexto) =>
-        plantillaTexto.replace(/\{precio\}/g, 'X');
+        plantillaTexto.replace(/\{precio\}/g, '[X]');
 
     const renderizarBotones = () => {
         contenedor.innerHTML = '';

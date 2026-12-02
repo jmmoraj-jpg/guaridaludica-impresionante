@@ -10,22 +10,24 @@ Web de un proyecto personal **sin ánimo de lucro** para mostrar piezas impresas
 - Catálogo de piezas con filtros por categoría, buscador, descripciones resumidas en tarjetas y paginación.
 - Detalle de cada pieza con carrusel de imágenes de tamaño fijo, descripción completa, materiales disponibles, dimensiones, tiempo de impresión y categoría.
 - Registro e inicio de sesión (contraseñas cifradas con BCrypt). El registro exige aceptar la política de privacidad y guarda la fecha de aceptación.
-- Perfil de usuario (`/perfil`): consulta de datos básicos, gestión de direcciones de envío y opción para **borrar la propia cuenta** (con confirmación y contraseña, siempre que no existan solicitudes en curso).
+- Perfil de usuario (`/perfil`): consulta de datos básicos, elección de avatar predefinido o subida de avatar personalizado (Cloudinary), gestión de direcciones de envío y opción para **borrar la propia cuenta** (con confirmación y contraseña, siempre que no existan solicitudes en curso).
 - Favoritos: corazón en las tarjetas y en el detalle, y página "Mis favoritos".
-- Conversaciones con el creador sobre una pieza: la conversación se crea al enviar el primer mensaje, y desde ella se puede **solicitar** o **cancelar** la pieza.
-- Seguimiento de la solicitud: estado, precio acordado y avisos de mensajes sin leer en el menú y en "Mis mensajes".
+- Conversaciones con el creador sobre una pieza o solicitud personalizada (con imágenes de referencia y enlace): la conversación se crea al enviar el primer mensaje, y desde ella se puede **solicitar** o **cancelar** la pieza.
+- Seguimiento de la solicitud: estado, resumen de piezas y colores acordados, precio acordado y avisos de mensajes sin leer (incluyendo notificaciones push) en el menú y en "Mis mensajes".
 - Home dinámica: etiqueta amarilla de **novedad** y tarjeta con las piezas que se están imprimiendo, su avance y la cola de solicitudes.
 - Página de política de privacidad (`/privacidad`).
 - Diseño colorido, responsive y con Bootstrap 5.
 
 **Administración** (roles `ADMIN` y `ENCARGADO`, según se indica)
 - Piezas (`ADMIN`): listado con vista rápida de coste de producción y precio sugerido, avisos visuales de stock bajo (`0` y `1`), actualización rápida de stock conservando filtros/página y ancla, opción de ocultar, mostrar y borrar; alta y edición con varias imágenes, elección de la portada, vista previa, asignación de filamentos con gramos exactos, datos económicos y casilla de **novedad**.
-- Filamentos (`ADMIN`): gestión de inventario de materiales/colores, disponibilidad y precio por kilogramo (`€/kg`).
+- Filamentos (`ADMIN`): gestión de inventario de materiales/colores, disponibilidad, precio por kilogramo (`€/kg`) y panel de **consumo estimado por bobina** (calculado a partir de piezas en stock y unidades vendidas).
 - Calculadora de costes y margen (`ADMIN`): herramienta interactiva para calcular el coste real de fabricación (consumo multicolor de filamentos, desgaste/electricidad, colchón de fallos y extras) y el precio sugerido según margen (redondeado al alza a pasos de `0,50 €`). Permite cargar cualquier pieza del catálogo automáticamente y guardar el cálculo directamente en su ficha.
 - Categorías (`ADMIN`): alta, edición, orden y visibilidad.
 - Impresora (`ADMIN`): lista de piezas que se están imprimiendo (hasta 4), con buscador para elegirlas y porcentaje de avance editable.
-- Bandeja de mensajes (`ADMIN` y `ENCARGADO`): responder a los usuarios, aceptar solicitudes fijando el precio y hacer avanzar el estado.
-- Las imágenes se suben a Cloudinary, en una carpeta propia del proyecto.
+- Bandeja de mensajes (`ADMIN` y `ENCARGADO`): listado con avatares de usuario, vista de conversación con **respuestas rápidas predefinidas** configurables desde JS externo, fijado de resumen de piezas/colores, aceptación de solicitudes fijando el precio, avance de estado y eliminación definitiva con limpieza en Cloudinary si está cancelada.
+- Ventas (`ADMIN`): registro manual o vinculado a piezas del catálogo (con autocompletado de precio y ajuste automático de stock), listado paginado y estadísticas básicas.
+- Usuarios (`ADMIN`): listado paginado, vista de detalle de cliente (`/admin/usuarios/{id}`) con datos de registro, aceptación de privacidad y direcciones guardadas, cambio de rol y borrado de cuentas.
+- Las imágenes (piezas, referencias y avatares) se suben a Cloudinary, en carpetas propias del proyecto.
 - Creación automática del administrador inicial al arrancar.
 
 ## Solicitudes y estados
@@ -65,14 +67,15 @@ CONSULTA → SOLICITADA → ACEPTADA → EN_IMPRESION → LISTA → ENTREGADA
 ```
 src/main/java/com/guaridaludica/guaridaimpresionante/
 ├── config/        Seguridad, Cloudinary y carga inicial de datos
-├── controller/    Controladores web y formularios (catálogo, calculadora, piezas, filamentos, cuenta, etc.)
+├── controller/    Controladores web y administración (catálogo, calculadora, piezas,
+│                  filamentos, ventas, usuarios, mensajes, cuenta, etc.)
 ├── model/         Entidades JPA (Producto, ImagenProducto, Filamento, ProductoFilamento,
-│                  Categoria, Usuario, Direccion, Favorito, Conversacion, Mensaje, Impresion)
-│                  y enumerados (Rol, EstadoConversacion)
+│                  Categoria, Usuario, Direccion, Favorito, Conversacion, Mensaje,
+│                  Impresion, Venta) y enumerados (Rol, EstadoConversacion)
 ├── repository/    Repositorios Spring Data
 ├── security/      UserDetailsService
 ├── service/       Lógica de negocio (conversaciones, impresiones, avisos, administración,
-│                  cuenta, filamentos, favoritos, categorías y Cloudinary)
+│                  cuenta, filamentos, ventas, favoritos, categorías y Cloudinary)
 └── util/          Utilidades (paginación)
 
 src/main/resources/
@@ -82,12 +85,14 @@ src/main/resources/
 ├── static/
 │   ├── css/                  Estilos por módulos (base, componentes, layout, home, catalogo,
 │   │                         pieza, formularios, admin, conversaciones)
-│   ├── js/                   Scripts por pantalla (calculadora, formularios dinámicos, etc.)
-│   └── img/                  Logos y favicon
+│   ├── js/                   Scripts por pantalla (calculadora, ventas, cuenta, conversación,
+│   │                         respuestas-rapidas-admin, push, formularios dinámicos, etc.)
+│   └── img/                  Logos, avatares predefinidos y favicon
 └── templates/
     ├── fragments/            Cabecera, navbar, pie, hilo de mensajes y paginación reutilizables
-    ├── perfil/               Configuración de cuenta y direcciones de envío
-    └── admin/                Pantallas de administración (piezas, filamentos, calculadora, etc.)
+    ├── perfil/               Configuración de cuenta, avatares y direcciones de envío
+    └── admin/                Pantallas de administración (piezas, filamentos, calculadora,
+                              ventas, usuarios, mensajes, etc.)
 ```
 
 ## Requisitos
@@ -162,7 +167,7 @@ Se activa con la variable `SPRING_PROFILES_ACTIVE=prod`. Todos los datos sensibl
 | `CLOUDINARY_API_KEY` | API key de Cloudinary |
 | `CLOUDINARY_API_SECRET` | API secret de Cloudinary |
 
-En producción `ddl-auto` está en `validate`: las tablas y columnas deben existir antes de arrancar. Cada vez que se añade una entidad o un campo (por ejemplo, las tablas `filamentos` y `producto_filamento`, o las columnas `coste_produccion`, `margen_beneficio_aplicado` y `precio_sugerido` en `productos`), hay que crearlo también en la base de datos de producción antes de desplegar.
+En producción `ddl-auto` está en `validate`: las tablas y columnas deben existir antes de arrancar. Cada vez que se añade una entidad o un campo (por ejemplo, las tablas `filamentos`, `producto_filamento` o `ventas`, o las columnas de costes y avatares), hay que crearlo también en la base de datos de producción antes de desplegar.
 
 El endpoint `/actuator/health` es público y sirve para comprobar que la aplicación está viva (por ejemplo, desde un servicio de monitorización externo).
 
@@ -172,9 +177,9 @@ El despliegue está configurado en [Render](https://render.com/) conectado a [Su
 
 | Rol | Permisos |
 |---|---|
-| `USUARIO` | Favoritos, conversaciones y solicitudes de piezas |
-| `ENCARGADO` | Lo anterior y la bandeja de mensajes: leer, responder y cambiar el estado de las solicitudes. No gestiona piezas, filamentos, calculadora, categorías ni impresora |
-| `ADMIN` | Todo lo anterior y la gestión de piezas, filamentos, calculadora de costes, categorías e impresora |
+| `USUARIO` | Favoritos, perfil con avatares/direcciones, conversaciones y solicitudes de piezas |
+| `ENCARGADO` | Lo anterior y la bandeja de mensajes: leer, responder (con respuestas rápidas) y cambiar el estado de las solicitudes. No gestiona piezas, filamentos, calculadora, ventas, usuarios, categorías ni impresora |
+| `ADMIN` | Todo lo anterior y la gestión de piezas, filamentos, calculadora de costes, ventas, usuarios, categorías e impresora |
 
 ## Hoja de ruta
 
@@ -188,13 +193,16 @@ El despliegue está configurado en [Render](https://render.com/) conectado a [Su
 - [x] Estado de la impresora editable desde administración
 - [x] Etiqueta de novedad dinámica en la home
 - [x] Casilla y página de política de privacidad
-- [x] Gestión de inventario de filamentos (`€/kg`) y asignación multicolor por gramos
+- [x] Gestión de inventario de filamentos (`€/kg`), consumo por bobina y asignación multicolor por gramos
 - [x] Calculadora de costes y margen integrada con persistencia en piezas
 - [x] Despliegue en producción (Render + Supabase PostgreSQL)
+- [x] Avatares predefinidos y personalizados en perfil y mensajes
 - [x] Direcciones de envío en el perfil de usuario
 - [x] Botón "Borrar mi cuenta" en el perfil de usuario
-- [x] Gestión y borrado de cuentas de usuario desde administración (`ADMIN`)
-- [ ] Historial y estadísticas de ventas
+- [x] Gestión, detalle de perfil y borrado de cuentas de usuario desde administración (`ADMIN`)
+- [x] Historial y estadísticas de ventas (`ADMIN`)
+- [x] Respuestas rápidas predefinidas en conversaciones de administración
+- [x] Descuento automático de stock o registro rápido de venta al entregar un encargo
 
 ## Seguridad
 
