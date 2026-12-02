@@ -4,6 +4,8 @@ import com.guaridaludica.guaridaimpresionante.model.*;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.UsuarioRepository;
+import com.guaridaludica.guaridaimpresionante.service.CloudinaryService.ImagenSubida;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,8 +78,7 @@ public class ConversacionService {
                     guardada,
                     false,
                     "Nueva consulta: " + pieza,
-                    guardada.getUsuario().getNombre() + ": " + resumen
-            );
+                    guardada.getUsuario().getNombre() + ": " + resumen);
         }
         return guardada;
     }
@@ -167,8 +168,7 @@ public class ConversacionService {
                     c,
                     deLaGuarida,
                     titulo,
-                    recortar(limpio, 110)
-            );
+                    recortar(limpio, 110));
         }
         return true;
     }
@@ -188,8 +188,7 @@ public class ConversacionService {
                 c,
                 false,
                 "Cambio de estado (" + pieza + ")",
-                c.getUsuario().getNombre() + " ha cambiado el estado a: " + nuevo.getEtiqueta()
-        );
+                c.getUsuario().getNombre() + " ha cambiado el estado a: " + nuevo.getEtiqueta());
         return true;
     }
 
@@ -220,8 +219,7 @@ public class ConversacionService {
                 c,
                 true,
                 "Actualización de tu pieza: " + pieza,
-                "El estado de tu solicitud ahora es: " + nuevo.getEtiqueta()
-        );
+                "El estado de tu solicitud ahora es: " + nuevo.getEtiqueta());
         return true;
     }
 
@@ -251,5 +249,54 @@ public class ConversacionService {
         }
         String limpio = texto.trim();
         return limpio.length() > max ? limpio.substring(0, max - 1) + "…" : limpio;
+    }
+
+    @Transactional
+    public Conversacion crearPersonalizada(String email, String titulo, String descripcion,
+            String enlaceReferencia, List<ImagenSubida> imagenesSubidas) {
+        String tituloLimpio = titulo == null ? "" : titulo.trim();
+        String descLimpia = descripcion == null ? "" : descripcion.trim();
+        if (tituloLimpio.isEmpty() || descLimpia.isEmpty()) {
+            return null;
+        }
+
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email).orElseThrow();
+        Conversacion c = new Conversacion();
+        c.setUsuario(usuario);
+        c.setProducto(null);
+        c.setEstado(EstadoConversacion.CONSULTA);
+
+        String enlaceLimpio = (enlaceReferencia == null || enlaceReferencia.isBlank())
+                ? null
+                : enlaceReferencia.trim();
+        c.setEnlaceReferencia(enlaceLimpio);
+
+        if (imagenesSubidas != null) {
+            if (!imagenesSubidas.isEmpty()) {
+                c.setImagen1(imagenesSubidas.get(0).url());
+                c.setImagen1PublicId(imagenesSubidas.get(0).publicId());
+            }
+            if (imagenesSubidas.size() > 1) {
+                c.setImagen2(imagenesSubidas.get(1).url());
+                c.setImagen2PublicId(imagenesSubidas.get(1).publicId());
+            }
+            if (imagenesSubidas.size() > 2) {
+                c.setImagen3(imagenesSubidas.get(2).url());
+                c.setImagen3PublicId(imagenesSubidas.get(2).publicId());
+            }
+        }
+
+        String textoMensaje = "💡 Propuesta personalizada: " + tituloLimpio + "\n\n" + descLimpia;
+        if (!anadir(c, email, textoMensaje, false)) {
+            return null;
+        }
+
+        Conversacion guardada = conversacionRepository.save(c);
+        pushNotificationService.notificarNuevaActividadConversacion(
+                guardada,
+                false,
+                "Nueva propuesta: " + recortar(tituloLimpio, 80),
+                guardada.getUsuario().getNombre() + ": " + recortar(descLimpia, 110));
+        return guardada;
     }
 }

@@ -26,6 +26,8 @@
                             ¿Tienes en mente un diseño que quieres que imprima? Cuéntamelo, adjunta hasta 3 fotos de ejemplo o un enlace y lo estudiamos en el chat.
                         </p>
 
+                        <div th:if="${error}" class="alert alert-warning" th:text="${error}"></div>
+
                         <form th:action="@{/conversaciones/personalizada/guardar}" method="post" enctype="multipart/form-data">
 
                             <div class="mb-3">

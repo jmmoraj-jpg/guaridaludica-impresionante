@@ -2,10 +2,7 @@ package com.guaridaludica.guaridaimpresionante.controller;
 
 import com.guaridaludica.guaridaimpresionante.model.Conversacion;
 import com.guaridaludica.guaridaimpresionante.model.EstadoConversacion;
-import com.guaridaludica.guaridaimpresionante.model.Mensaje;
-import com.guaridaludica.guaridaimpresionante.model.Usuario;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
-import com.guaridaludica.guaridaimpresionante.repository.UsuarioRepository;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService.ImagenSubida;
 import com.guaridaludica.guaridaimpresionante.service.ConversacionService;
@@ -13,7 +10,6 @@ import com.guaridaludica.guaridaimpresionante.util.Paginas;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +18,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 @RequestMapping("/conversaciones")
@@ -31,15 +29,12 @@ public class ConversacionController {
 
     private final ConversacionService servicio;
     private final ConversacionRepository conversacionRepository;
-    private final UsuarioRepository usuarioRepository;
     private final CloudinaryService cloudinaryService;
 
     public ConversacionController(ConversacionService servicio,
-            ConversacionRepository conversacionRepository, UsuarioRepository usuarioRepository,
-            CloudinaryService cloudinaryService) {
+            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
-        this.usuarioRepository = usuarioRepository;
         this.cloudinaryService = cloudinaryService;
     }
 
@@ -129,55 +124,43 @@ public class ConversacionController {
             @RequestParam("descripcion") String descripcion,
             @RequestParam(value = "enlaceReferencia", required = false) String enlaceReferencia,
             @RequestParam(value = "imagenes", required = false) MultipartFile[] imagenes,
-            Principal principal) {
+            Principal principal,
+            RedirectAttributes redirect) {
 
-        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(principal.getName())
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+        List<ImagenSubida> subidas = new ArrayList<>();
+        int archivosNoVacios = 0;
 
-        Conversacion conv = new Conversacion();
-        conv.setUsuario(usuario);
-        conv.setEnlaceReferencia(enlaceReferencia);
-
-        // Procesar hasta 3 imágenes con Cloudinary guardando URL y PublicId
         if (imagenes != null) {
-            int count = 0;
             for (MultipartFile img : imagenes) {
-                if (!img.isEmpty() && count < 3) {
-                    try {
-                        ImagenSubida resultadoSubida = cloudinaryService.subir(img);
-                        String url = resultadoSubida.url();
-                        String publicId = resultadoSubida.publicId();
-
-                        if (count == 0) {
-                            conv.setImagen1(url);
-                            conv.setImagen1PublicId(publicId);
-                        } else if (count == 1) {
-                            conv.setImagen2(url);
-                            conv.setImagen2PublicId(publicId);
-                        } else if (count == 2) {
-                            conv.setImagen3(url);
-                            conv.setImagen3PublicId(publicId);
+                if (img != null && !img.isEmpty()) {
+                    archivosNoVacios++;
+                    if (subidas.size() < 3) {
+                        try {
+                            subidas.add(cloudinaryService.subir(img));
+                        } catch (IOException e) {
+                            redirect.addFlashAttribute("error",
+                                    "No se pudo subir una de las imágenes. Inténtalo de nuevo.");
+                            return "redirect:/conversaciones/personalizada";
                         }
-                        count++;
-                    } catch (IOException e) {
-                        e.printStackTrace();
                     }
                 }
             }
         }
 
-        // Creamos el primer mensaje automático con la idea del usuario
-        Mensaje primerMensaje = new Mensaje();
-        primerMensaje.setAutor(usuario);
-        primerMensaje.setTexto("💡 Propuesta personalizada: " + titulo + "\n\n" + descripcion);
-        primerMensaje.setDeLaGuarida(false);
+        if (archivosNoVacios > 3) {
+            redirect.addFlashAttribute("error",
+                    "Solo se admiten hasta 3 imágenes por propuesta; se han adjuntado las 3 primeras.");
+        }
 
-        conv.addMensaje(primerMensaje);
-        conv.setUltimoResumen("Propuesta personalizada: " + titulo);
-        conv.setSinLeerGuarida(true);
+        Conversacion creada = servicio.crearPersonalizada(
+                principal.getName(), titulo, descripcion, enlaceReferencia, subidas);
 
-        conversacionRepository.save(conv);
+        if (creada == null) {
+            redirect.addFlashAttribute("error",
+                    "Indica un título y una descripción para tu idea (máximo 2000 caracteres).");
+            return "redirect:/conversaciones/personalizada";
+        }
 
-        return "redirect:/conversaciones/" + conv.getId();
+        return "redirect:/conversaciones/" + creada.getId();
     }
 }
