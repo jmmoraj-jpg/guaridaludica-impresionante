@@ -22,6 +22,10 @@
                         <a sec:authorize="!isAuthenticated()" th:href="@{/registro}"
                             class="btn btn-pill btn-menta btn-lg">Crear mi cuenta</a>
                         <a href="#catalogo" class="btn btn-pill btn-borde btn-lg">Ver piezas</a>
+                        <a href="#proponer-idea" class="btn btn-pill btn-idea btn-lg">
+                            <span aria-hidden="true">💡</span>
+                            <span>Proponer idea</span>
+                        </a>
                     </div>
                 </div>
                 <div class="col-lg-5">
@@ -112,6 +116,25 @@
         </th:block>
         <p th:if="${#lists.isEmpty(productos)}" class="text-secondary">No hay piezas en esta categoría todavía.</p>
     </main>
+
+    <!-- Banner clickable para proponer una pieza nueva -->
+    <section class="container my-4" id="proponer-idea">
+        <a sec:authorize="!isAuthenticated()" th:href="@{/registro}"
+            class="d-block rounded-4 overflow-hidden shadow-sm border text-decoration-none banner-idea-link"
+            aria-label="¿Tienes una idea en 3D? Crea tu cuenta para proponerla">
+            <img th:src="@{/img/banner-proponer-idea.png}"
+                alt="¿Tienes una idea en 3D? Cuéntanos qué quieres imprimir y lo hacemos realidad"
+                class="img-fluid w-100 d-block">
+        </a>
+
+        <a sec:authorize="isAuthenticated()" th:href="@{/mensajes}"
+            class="d-block rounded-4 overflow-hidden shadow-sm border text-decoration-none banner-idea-link"
+            aria-label="¿Tienes una idea en 3D? Escríbenos para proponerla">
+            <img th:src="@{/img/banner-proponer-idea.png}"
+                alt="¿Tienes una idea en 3D? Cuéntanos qué quieres imprimir y lo hacemos realidad"
+                class="img-fluid w-100 d-block">
+        </a>
+    </section>
 
     <!-- Sección rápida de Filamentos Activos -->
     <section class="py-4">

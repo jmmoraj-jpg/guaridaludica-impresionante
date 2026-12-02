@@ -239,3 +239,30 @@ a.badge-nuevo:hover {
     height: 8px;
     margin-top: .25rem;
 }
+
+.banner-idea-link {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.banner-idea-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.25rem rgba(52, 179, 153, 0.22) !important;
+}
+
+.btn-idea {
+    background-color: #f3effd;
+    color: #3f3659;
+    border: 1px solid #d8cef5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-idea:hover,
+.btn-idea:focus-visible {
+    background-color: #e7dffb;
+    color: #2e2645;
+    transform: translateY(-2px);
+    box-shadow: 0 0.35rem 0.9rem rgba(63, 54, 89, 0.12);
+}
