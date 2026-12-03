@@ -102,6 +102,7 @@ public class AdminFilamentoController {
         model.addAttribute("totalCosteGastado", totalCosteGastado);
         model.addAttribute("filamentosConConsumo", filamentosConConsumo);
         model.addAttribute("filamentosAlertaReposicion", filamentosAlertaReposicion);
+        model.addAttribute("historialReciente", filamentoService.historialReciente());
         Paginas.atributos(model, page);
         model.addAttribute("q", busqueda);
         model.addAttribute("extraPaginacion", Paginas.extraBusqueda(busqueda));
@@ -116,14 +117,21 @@ public class AdminFilamentoController {
         Filamento f = filamentoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        // Inyectamos el formulario con los datos del filamento a editar
         model.addAttribute("form", FilamentoForm.desde(f));
+        model.addAttribute("filamentoSeleccionado", f);
+        model.addAttribute("historialFilamento", filamentoService.historialPorFilamento(id));
+        model.addAttribute("piezasAfectadas", productoRepository.buscarPorFilamentoId(id));
 
-        // Cargamos la lista y la paginación normalmente para que la tabla inferior no
-        // falle
         cargarListado(model, pagina, q);
-
         return "admin/filamentos";
+    }
+
+    @PostMapping("/{id}/recalcular")
+    public String recalcular(@PathVariable Long id, RedirectAttributes redirect) {
+        int total = filamentoService.recalcularPiezasAfectadas(id);
+        redirect.addFlashAttribute("mensaje",
+                "Recalculadas " + total + " piezas vinculadas al filamento.");
+        return "redirect:/admin/filamentos/" + id + "/editar";
     }
 
     @PostMapping("/guardar")

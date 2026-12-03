@@ -134,12 +134,105 @@
                                     th:errors="*{precioPorKg}"></div>
                             </div>
 
+                            <div class="col-md-5">
+                                <label for="motivo">Motivo / nota (opcional)</label>
+                                <input type="text" id="motivo" th:field="*{motivo}" maxlength="255" class="form-control"
+                                    placeholder="Ej. Subida proveedor o bobina nueva">
+                                <div class="error-campo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">
+                                </div>
+                            </div>
+
                             <div class="col-md-2 pt-md-4">
                                 <button type="submit" class="btn btn-pill btn-menta w-100"
                                     th:text="${form.id != null} ? 'Actualizar' : 'Crear'">Guardar</button>
                             </div>
                         </div>
                     </form>
+                </div>
+
+                <div class="auth-card mb-4" th:if="${filamentoSeleccionado != null}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="mb-1">Piezas afectadas por <span
+                                    th:text="${filamentoSeleccionado.nombre}">Filamento</span></h5>
+                            <div class="text-secondary small">Piezas que usan este filamento en su cálculo de material.
+                            </div>
+                        </div>
+                        <form th:action="@{/admin/filamentos/{id}/recalcular(id=${filamentoSeleccionado.id})}"
+                            method="post">
+                            <button type="submit" class="btn btn-sm btn-pill btn-menta">Recalcular piezas
+                                afectadas</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(piezasAfectadas)}" class="text-secondary small">
+                        Ninguna pieza del catálogo tiene asignado este filamento todavía.
+                    </div>
+
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(piezasAfectadas)}">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Pieza</th>
+                                    <th>Coste actual</th>
+                                    <th>Precio sugerido</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${piezasAfectadas}">
+                                    <td class="fw-semibold" th:text="${p.nombre}">Pieza</td>
+                                    <td
+                                        th:text="${p.costeProduccion != null ? #numbers.formatDecimal(p.costeProduccion, 1, 2) + ' €' : '—'}">
+                                        0,00 €</td>
+                                    <td
+                                        th:text="${p.precioSugerido != null ? #numbers.formatDecimal(p.precioSugerido, 1, 2) + ' €' : '—'}">
+                                        0,00 €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabla de historial reciente de precios y reposiciones -->
+                <div class="auth-card mb-4">
+                    <h5 class="mb-3">Historial reciente de precios y reposiciones</h5>
+                    <p th:if="${#lists.isEmpty(historialReciente)}" class="text-secondary small mb-0">
+                        Aún no hay movimientos registrados.
+                    </p>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(historialReciente)}">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Filamento</th>
+                                    <th>Tipo</th>
+                                    <th>Precio/kg</th>
+                                    <th>Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="h : ${historialReciente}">
+                                    <td class="text-nowrap small text-secondary"
+                                        th:text="${#temporals.format(h.fecha, 'dd/MM/yyyy HH:mm')}">03/12/2026 20:30
+                                    </td>
+                                    <td class="fw-semibold" th:text="${h.filamento.nombre}">PLA</td>
+                                    <td><span class="badge bg-light text-dark border"
+                                            th:text="${h.tipoMovimiento}">CAMBIO_PRECIO</span></td>
+                                    <td class="text-nowrap small">
+                                        <span
+                                            th:text="${h.precioKgAnterior != null ? #numbers.formatDecimal(h.precioKgAnterior, 1, 2) + ' €' : '—'}">20,00
+                                            €</span>
+                                        →
+                                        <strong
+                                            th:text="${h.precioKgNuevo != null ? #numbers.formatDecimal(h.precioKgNuevo, 1, 2) + ' €' : '—'}">22,00
+                                            €</strong>
+                                    </td>
+                                    <td class="small text-secondary" th:text="${h.motivo != null ? h.motivo : '—'}">—
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <!-- Tabla de listado de filamentos -->

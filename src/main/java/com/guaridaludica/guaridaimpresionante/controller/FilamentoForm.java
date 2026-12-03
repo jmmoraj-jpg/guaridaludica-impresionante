@@ -5,6 +5,7 @@ import com.guaridaludica.guaridaimpresionante.model.Filamento;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,8 +26,12 @@ public class FilamentoForm {
     @DecimalMin(value = "0.0", message = "No puede ser negativo")
     private Double precioPorKg;
 
+    @Size(max = 255, message = "Máximo 255 caracteres")
+    private String motivo;
+
     // Constructores
-    public FilamentoForm() {}
+    public FilamentoForm() {
+    }
 
     public static FilamentoForm desde(Filamento f) {
         FilamentoForm form = new FilamentoForm();
@@ -37,5 +42,5 @@ public class FilamentoForm {
         form.setPrecioPorKg(f.getPrecioPorKg());
         return form;
     }
-    
+
 }
