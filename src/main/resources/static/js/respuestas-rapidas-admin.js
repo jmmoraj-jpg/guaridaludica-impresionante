@@ -6,9 +6,9 @@
             texto: 'Vale pues lo estudio y cuando tenga algo preparado te aviso! ¡Gracias por el interés!'
         },
         {
-            id: 'solicitar',
-            etiqueta: '✨ Invitar a solicitar',
-            texto: '¡Ya lo tengo casi a punto! Solo tienes que darle al botón de «Solicitar esta pieza» para que pueda pasarte el precio (lo justo para invitar a filamento a la impresora y que no deje de bailar mientras sigo aprendiendo).'
+            id: 'color-detalles',
+            etiqueta: '🎨 Color / detalles',
+            texto: '¿De qué color o material te gustaría? Ahora mismo tengo disponibles varios filamentos y podemos ajustar tamaño o detalles antes de ponerme a imprimir.'
         },
         {
             id: 'precio',
@@ -16,10 +16,11 @@
             texto: '¿Qué te parece si lo dejamos en {precio} €? Cubre material y un ratito de impresora para seguir haciendo cositas en La Guarida.'
         },
         {
-            id: 'color-detalles',
-            etiqueta: '🎨 Color / detalles',
-            texto: '¿De qué color o material te gustaría? Ahora mismo tengo disponibles varios filamentos y podemos ajustar tamaño o detalles antes de ponerme a imprimir.'
+            id: 'solicitar',
+            etiqueta: '✨ Invitar a solicitar',
+            texto: '¡Ya lo tengo casi a punto! Solo tienes que darle al botón de «Solicitar esta pieza» para aceptar el precio (lo justo para invitar a filamento a la impresora y que no deje de bailar mientras sigo aprendiendo).'
         },
+
         {
             id: 'imprimiendo',
             etiqueta: '🖨️ En impresión',
