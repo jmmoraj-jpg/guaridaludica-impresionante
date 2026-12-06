@@ -266,3 +266,71 @@ a.badge-nuevo:hover {
     transform: translateY(-2px);
     box-shadow: 0 0.35rem 0.9rem rgba(63, 54, 89, 0.12);
 }
+
+#por-que-la-guarida .rounded-3.border {
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+#por-que-la-guarida .rounded-3.border:hover {
+    transform: translateY(-2px);
+    border-color: var(--borde);
+}
+
+.fondo-dinamico-3d {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.forma-fondo {
+    position: absolute;
+    opacity: 0.16;
+    will-change: transform;
+    transition: transform 0.08s linear;
+}
+
+.forma-fondo--cuadro {
+    width: 120px;
+    height: 120px;
+    top: 18%;
+    left: 4%;
+    border-radius: 26px;
+    background: var(--lila);
+}
+
+.forma-fondo--circulo {
+    width: 140px;
+    height: 140px;
+    top: 48%;
+    right: 5%;
+    border-radius: 50%;
+    background: var(--menta);
+}
+
+.forma-fondo--triangulo {
+    width: 130px;
+    height: 115px;
+    bottom: 14%;
+    left: 8%;
+    background: var(--amarillo);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* Asegura que el contenido principal quede por encima de las formas de fondo */
+body > nav,
+body > header,
+body > main,
+body > section,
+body > footer {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .forma-fondo {
+        transform: none !important;
+        transition: none !important;
+    }
+}

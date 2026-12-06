@@ -4,6 +4,13 @@
 <head th:replace="~{fragments/layout :: head('Catálogo')}"></head>
 
 <body>
+    <div class="fondo-dinamico-3d" aria-hidden="true">
+        <div class="forma-fondo forma-fondo--cuadro" data-velocidad="0.12" data-rotacion="8"></div>
+        <div class="forma-fondo forma-fondo--circulo" data-velocidad="-0.09" data-rotacion="0"></div>
+        <div class="forma-fondo forma-fondo--triangulo" data-velocidad="0.15" data-rotacion="-10"></div>
+        <div class="forma-fondo forma-fondo--pildora" data-velocidad="-0.11" data-rotacion="-6"></div>
+        <div class="forma-fondo forma-fondo--anillo" data-velocidad="0.07" data-rotacion="0"></div>
+    </div>
     <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
     <header class="hero">
@@ -117,6 +124,54 @@
         <p th:if="${#lists.isEmpty(productos)}" class="text-secondary">No hay piezas en esta categoría todavía.</p>
     </main>
 
+    <!-- Por qué existe el taller y en qué te puede encajar -->
+    <section class="container my-4" id="por-que-la-guarida" aria-label="Sobre el proyecto y utilidad">
+        <div class="p-4 rounded-4 border bg-white shadow-sm">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <span class="badge rounded-pill mb-2" style="background: var(--menta-claro); color: #0f5a43;">
+                        Taller 3D sin ánimo de lucro
+                    </span>
+                    <h5 class="fw-bold mb-2">Piezas hechas a medida para problemas reales</h5>
+                    <p class="text-muted small mb-0">
+                        Imprimo por encargo para cubrir filamento y mantenimiento de la impresora,
+                        acordando el detalle y la aportación en el chat. A veces lo que necesitas no
+                        está en una tienda estándar: aquí puedes pedir una pieza existente o
+                        proponer la tuya.
+                    </p>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row row-cols-1 row-cols-sm-3 g-3">
+                        <div class="col">
+                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
+                                <div class="fs-5 mb-1" aria-hidden="true">🧩</div>
+                                <div class="fw-semibold small mb-1">Apaños y soportes</div>
+                                <p class="text-muted small mb-0">Piezas prácticas para escritorio,
+                                    mandos, cables o almacenaje.</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
+                                <div class="fs-5 mb-1" aria-hidden="true">🎲</div>
+                                <div class="fw-semibold small mb-1">Mesa, hobby y regalos</div>
+                                <p class="text-muted small mb-0">Accesorios, organizadores o
+                                    detalles pensados para jugar y regalar.</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
+                                <div class="fs-5 mb-1" aria-hidden="true">✨</div>
+                                <div class="fw-semibold small mb-1">Tu propia idea</div>
+                                <p class="text-muted small mb-0">Si tienes un enlace o una idea en
+                                    mente, la revisamos y vemos viabilidad.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Banner clickable para proponer una pieza nueva -->
     <section class="container my-4" id="proponer-idea">
         <a sec:authorize="!isAuthenticated()" th:href="@{/registro}"
@@ -142,19 +197,20 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <h5 class="mb-1 fw-bold">🔎 ¿Quieres buscar ideas antes de proponer?</h5>
-                    <p class="text-muted small mb-0">Explora repositorios de modelos 3D o busca en Google y abre los resultados en una nueva pestaña.</p>
+                    <p class="text-muted small mb-0">Explora repositorios de modelos 3D o busca en Google y abre los
+                        resultados en una nueva pestaña.</p>
                 </div>
             </div>
 
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <a class="badge-nuevo novedad-1 text-decoration-none" href="https://makerworld.com/"
-                    target="_blank" rel="noopener noreferrer">MakerWorld ↗</a>
-                    <a class="badge-nuevo novedad-2 text-decoration-none" href="https://www.thingiverse.com/"
+                <a class="badge-nuevo novedad-1 text-decoration-none" href="https://makerworld.com/" target="_blank"
+                    rel="noopener noreferrer">MakerWorld ↗</a>
+                <a class="badge-nuevo novedad-2 text-decoration-none" href="https://www.thingiverse.com/"
                     target="_blank" rel="noopener noreferrer">Thingiverse ↗</a>
-                <a class="badge-nuevo novedad-0 text-decoration-none" href="https://www.printables.com/"
-                    target="_blank" rel="noopener noreferrer">Printables ↗</a>
-                <a class="badge-nuevo novedad-0 text-decoration-none" href="https://cults3d.com/"
-                    target="_blank" rel="noopener noreferrer">Cults3D ↗</a>
+                <a class="badge-nuevo novedad-0 text-decoration-none" href="https://www.printables.com/" target="_blank"
+                    rel="noopener noreferrer">Printables ↗</a>
+                <a class="badge-nuevo novedad-0 text-decoration-none" href="https://cults3d.com/" target="_blank"
+                    rel="noopener noreferrer">Cults3D ↗</a>
             </div>
 
             <form id="formBuscarGoogle3D" class="row g-2 align-items-center">
@@ -169,7 +225,7 @@
                         <option value="">Google</option>
                         <option value="site:makerworld.com">MakerWorld</option>
                         <option value="site:thingiverse.com">Thingiverse</option>
-                        <option value="site:printables.com">Printables</option>                        
+                        <option value="site:printables.com">Printables</option>
                         <option value="site:cults3d.com">Cults3D</option>
                     </select>
                 </div>
