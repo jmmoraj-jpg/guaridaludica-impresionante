@@ -13,7 +13,7 @@
         <span class="deco deco-triangulo" aria-hidden="true"></span>
         <span class="deco deco-circulo-2" aria-hidden="true"></span>
         <span class="deco deco-cuadro-2" aria-hidden="true"></span>
-        
+
         <h2 class="titulo-marcador marcador-salmon mb-2">Mis favoritos</h2>
         <p class="text-secondary mb-4">Guarda aquí las piezas que te gusten y tómate tu tiempo para decidir.</p>
 
@@ -31,8 +31,11 @@
                     <div class="d-grid gap-2 mt-3">
                         <form th:action="@{/conversaciones/nueva}" method="post">
                             <input type="hidden" name="productoId" th:value="${p.id}">
-                            <button type="submit" class="btn btn-pill btn-menta btn-sm w-100">Escribir sobre esta pieza</button>
+                            <button type="submit" class="btn btn-pill btn-menta btn-sm w-100">Escribir sobre esta
+                                pieza</button>
                         </form>
+                        <a th:href="@{/conversaciones/personalizada(referenciaId=${p.id})}"
+                            class="btn btn-pill btn-borde btn-sm w-100">Pedir otro color / variante</a>
                         <form th:action="@{/favoritos/{id}(id=${p.id})}" method="post">
                             <input type="hidden" name="volver" value="/favoritos">
                             <button type="submit" class="btn btn-pill btn-fav btn-sm w-100">

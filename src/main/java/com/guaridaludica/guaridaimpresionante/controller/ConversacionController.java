@@ -3,6 +3,7 @@ package com.guaridaludica.guaridaimpresionante.controller;
 import com.guaridaludica.guaridaimpresionante.model.Conversacion;
 import com.guaridaludica.guaridaimpresionante.model.EstadoConversacion;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
+import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService.ImagenSubida;
 import com.guaridaludica.guaridaimpresionante.service.ConversacionService;
@@ -30,12 +31,14 @@ public class ConversacionController {
     private final ConversacionService servicio;
     private final ConversacionRepository conversacionRepository;
     private final CloudinaryService cloudinaryService;
+    private final ProductoRepository productoRepository;
 
     public ConversacionController(ConversacionService servicio,
-            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService) {
+            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService, ProductoRepository productoRepository) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
         this.cloudinaryService = cloudinaryService;
+        this.productoRepository = productoRepository;
     }
 
     @GetMapping
@@ -111,11 +114,19 @@ public class ConversacionController {
 
     // Muestra el formulario para proponer una idea personalizada
     @GetMapping("/personalizada")
-    public String formularioPersonalizada(Principal principal, Model model) {
-        // CORREGIDO: Sin la barra inicial para que Thymeleaf lo encuentre bien
+    public String formularioPersonalizada(
+            @RequestParam(value = "referenciaId", required = false) Long referenciaId,
+            Principal principal,
+            Model model) {
+        if (referenciaId != null) {
+            productoRepository.findById(referenciaId).ifPresent(pieza -> {
+                model.addAttribute("piezaReferencia", pieza);
+                model.addAttribute("tituloSugerido", "Variante de " + pieza.getNombre());
+                model.addAttribute("descripcionSugerida",
+                        "Me gustaría pedir una variante de «" + pieza.getNombre() + "» (color o ajuste: ).");
+            });
+        }
         return "conversaciones/personalizada";
-        // O si tu archivo se llama nueva-personalizada.html en la raíz de templates:
-        // return "nueva-personalizada";
     }
 
     // Guarda la propuesta, sube las imágenes y crea la conversación

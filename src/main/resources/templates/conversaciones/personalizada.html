@@ -18,49 +18,85 @@
             <div class="col-lg-8">
                 <a class="volver" th:href="@{/conversaciones}">← Volver a mensajes</a>
 
-                <div class="card auth-card border-2 shadow-sm mt-3" style="border-color: var(--menta-claro); border-radius: 26px;">
+                <div class="card auth-card border-2 shadow-sm mt-3"
+                    style="border-color: var(--menta-claro); border-radius: 26px;">
                     <div class="card-body p-4 p-md-5">
                         <span class="badge-nuevo mb-2">💬 Taller a Medida</span>
                         <h2 class="fw-bold mb-3 titulo-marcador marcador-menta">Propón tu propia idea</h2>
                         <p class="text-secondary mb-4">
-                            ¿Tienes en mente un diseño que quieres que imprima? Cuéntamelo, adjunta hasta 3 fotos de ejemplo o un enlace y lo estudiamos en el chat.
+                            ¿Tienes en mente un diseño que quieres que imprima? Cuéntamelo, adjunta hasta 3 fotos de
+                            ejemplo o un enlace y lo estudiamos en el chat.
                         </p>
 
                         <div th:if="${error}" class="alert alert-warning" th:text="${error}"></div>
 
-                        <form th:action="@{/conversaciones/personalizada/guardar}" method="post" enctype="multipart/form-data">
+                        <div th:if="${piezaReferencia != null}"
+                            class="d-flex align-items-center gap-3 p-3 mb-4 rounded-4 border bg-light">
+                            <img th:if="${piezaReferencia.imagenUrl != null}" th:src="${piezaReferencia.imagenUrl}"
+                                th:alt="${piezaReferencia.nombre}"
+                                style="width: 64px; height: 64px; object-fit: cover; border-radius: 14px;">
+                            <div class="flex-grow-1">
+                                <div class="small text-secondary fw-semibold">Variante basada en:</div>
+                                <div class="fw-bold" th:text="${piezaReferencia.nombre}">Nombre de pieza</div>
+                                <div class="d-flex flex-wrap gap-1 mt-1"
+                                    th:if="${piezaReferencia.filamentosDisponibles != null and !piezaReferencia.filamentosDisponibles.empty}">
+                                    <span th:each="f : ${piezaReferencia.filamentosDisponibles}"
+                                        class="d-inline-flex align-items-center gap-1 px-2 py-0.5 border rounded-pill bg-white"
+                                        style="font-size: 0.72rem;">
+                                        <span
+                                            style="width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.2);"
+                                            th:styleappend="'background-color: ' + ${f.colorHex}"></span>
+                                        <span th:text="${f.nombre}">PLA</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/conversaciones/personalizada/guardar}" method="post"
+                            enctype="multipart/form-data">
 
                             <div class="mb-3">
-                                <label for="tituloIdea" class="form-label fw-bold small">Título o nombre de tu idea</label>
-                                <input id="tituloIdea" type="text" name="titulo" maxlength="120" class="form-control border-2"
+                                <label for="tituloIdea" class="form-label fw-bold small">Título o nombre de tu
+                                    idea</label>
+                                <input id="tituloIdea" type="text" name="titulo" maxlength="120"
+                                    class="form-control border-2" th:value="${tituloSugerido}"
                                     placeholder="Ej. Soporte para mando espacial" style="border-radius: 14px;" required>
                             </div>
 
                             <div class="mb-3">
-                                <label for="descripcionIdea" class="form-label fw-bold small">Cuéntame los detalles (tamaño, uso, colores...)</label>
-                                <textarea id="descripcionIdea" name="descripcion" maxlength="2000" class="form-control border-2" rows="4"
-                                    placeholder="Descríbeme cómo te lo imaginas y qué uso tendrá..." style="border-radius: 14px;" required></textarea>
+                                <label for="descripcionIdea" class="form-label fw-bold small">Cuéntame los detalles
+                                    (tamaño, uso, colores...)</label>
+                                <textarea id="descripcionIdea" name="descripcion" maxlength="2000"
+                                    class="form-control border-2" rows="4" th:text="${descripcionSugerida}"
+                                    placeholder="Descríbeme cómo te lo imaginas y qué uso tendrá..."
+                                    style="border-radius: 14px;" required></textarea>
                             </div>
 
                             <div class="mb-3">
-                                <label for="enlaceReferencia" class="form-label fw-bold small">Enlace de referencia (opcional)</label>
-                                <input id="enlaceReferencia" type="url" name="enlaceReferencia" class="form-control border-2"
-                                    placeholder="https://www.printables.com/..." style="border-radius: 14px;">
-                                <div class="form-text small">Si ya has visto un modelo parecido en Printables, MakerWorld, Thingiverse u otra web.</div>
+                                <label for="enlaceReferencia" class="form-label fw-bold small">Enlace de referencia
+                                    (opcional)</label>
+                                <input id="enlaceReferencia" type="url" name="enlaceReferencia"
+                                    class="form-control border-2" placeholder="https://www.printables.com/..."
+                                    style="border-radius: 14px;">
+                                <div class="form-text small">Si ya has visto un modelo parecido en Printables,
+                                    MakerWorld, Thingiverse u otra web.</div>
                             </div>
 
                             <div class="mb-4">
-                                <label for="imagenesIdea" class="form-label fw-bold small">Imágenes de ejemplo (máximo 3)</label>
+                                <label for="imagenesIdea" class="form-label fw-bold small">Imágenes de ejemplo (máximo
+                                    3)</label>
                                 <input id="imagenesIdea" type="file" name="imagenes" class="form-control border-2"
                                     accept="image/*" multiple style="border-radius: 14px;">
                                 <div class="form-text small">Puedes seleccionar hasta 3 imágenes a la vez.</div>
                             </div>
 
                             <p class="small text-secondary mb-3">
-                                Recuerda que La Guarida Maker funciona sin ánimo de lucro para cubrir filamento y mantenimiento; acordaremos detalles y precio en la conversación.
+                                Recuerda que La Guarida Maker funciona sin ánimo de lucro para cubrir filamento y
+                                mantenimiento; acordaremos detalles y precio en la conversación.
                             </p>
 
-                            <button type="submit" class="btn btn-pill btn-menta w-100 shadow-sm">Enviar propuesta a La Guarida</button>
+                            <button type="submit" class="btn btn-pill btn-menta w-100 shadow-sm">Enviar propuesta a La
+                                Guarida</button>
                         </form>
                     </div>
                 </div>
@@ -70,4 +106,5 @@
 
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
+
 </html>
