@@ -43,7 +43,8 @@ public class ConversacionController {
             Principal principal, Model model) {
         Page<Conversacion> page = Paginas.pedir(pagina,
                 i -> conversacionRepository.findByUsuarioEmailIgnoreCase(principal.getName(),
-                        PageRequest.of(i, POR_PAGINA, Sort.by(Sort.Direction.DESC, "ultimaActividad"))));
+                        PageRequest.of(i, POR_PAGINA,
+                                Sort.by(Sort.Order.desc("sinLeerUsuario"), Sort.Order.desc("ultimaActividad")))));
         model.addAttribute("conversaciones", page.getContent());
         Paginas.atributos(model, page);
         return "conversaciones";

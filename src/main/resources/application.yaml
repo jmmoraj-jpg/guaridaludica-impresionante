@@ -21,7 +21,7 @@ management:
 app:
   banner:
     titulo: "Ideas que toman forma, capa a capa"
-    mensaje: "Aquí viven mis creaciones 3D. Crea tu cuenta, elige una pieza y échame una mano a mantener viva la impresora y a cubrir el coste del filamento."
+    mensaje: "Aquí viven mis creaciones 3D, y el catálogo lo haces tú: crea tu cuenta, elige una pieza o propón tu propia idea para cubrir filamento y mantenimiento."
     advertencia: "Proyecto sin ánimo de lucro: esto no es una tienda. Las piezas se ofrecen como apoyo al creador para cubrir el filamento y mantener la impresora."
   cloudinary:
     folder: guarida3d/productos

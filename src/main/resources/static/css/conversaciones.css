@@ -19,6 +19,15 @@
     color: inherit;
 }
 
+.fila-conv-pendiente {
+    border-left: 4px solid var(--menta, #20c997);
+    background-color: rgba(32, 201, 151, 0.05);
+}
+
+.fila-conv-cerrada {
+    opacity: 0.72;
+}
+
 .fila-img {
     width: 64px;
     height: 64px;
@@ -289,8 +298,14 @@
 
 /* En móvil solo se escribe el nombre de la fase actual */
 @media (max-width: 575px) {
-    .seguimiento { margin-bottom: 2.4rem; }
-    .seg-nombre { display: none; }
+    .seguimiento {
+        margin-bottom: 2.4rem;
+    }
+
+    .seg-nombre {
+        display: none;
+    }
+
     .seguimiento li.actual .seg-nombre {
         display: block;
         position: absolute;

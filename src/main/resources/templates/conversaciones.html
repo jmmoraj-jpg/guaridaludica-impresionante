@@ -27,7 +27,8 @@
             </div>
         </div>
 
-        <a class="fila-conv" th:each="c : ${conversaciones}" th:href="@{/conversaciones/{id}(id=${c.id})}">
+        <a class="fila-conv" th:each="c : ${conversaciones}" th:href="@{/conversaciones/{id}(id=${c.id})}"
+            th:classappend="${(c.sinLeerUsuario ? ' fila-conv-pendiente' : '') + (#strings.equalsIgnoreCase(c.estado.name(), 'ENTREGADA') ? ' fila-conv-cerrada' : '')}">
 
             <!-- Si tiene producto y imagen -->
             <th:block th:if="${c.producto != null}">
@@ -42,10 +43,13 @@
             </th:block>
 
             <div class="flex-grow-1">
-                <div class="fw-bold">
-                    <span class="nuevo-punto" th:if="${c.sinLeerUsuario}" title="Mensaje nuevo"></span>
-                    <!-- Muestra el nombre del producto o un texto genérico si es a medida -->
-                    <span th:text="${c.producto != null ? c.producto.nombre : 'Encargo personalizado'}">Pieza</span>
+                <div class="fw-bold d-flex flex-wrap align-items-center gap-2">
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span class="nuevo-punto" th:if="${c.sinLeerUsuario}" title="Mensaje nuevo"></span>
+                        <!-- Muestra el nombre del producto o un texto genérico si es a medida -->
+                        <span th:text="${c.producto != null ? c.producto.nombre : 'Encargo personalizado'}">Pieza</span>
+                    </span>
+                    <span th:if="${c.sinLeerUsuario}" class="badge rounded-pill text-bg-warning">Respuesta nueva</span>
                 </div>
                 <div class="small text-secondary"
                     th:text="${c.ultimoResumen != null} ? ${c.ultimoResumen} : 'Conversación sin mensajes'">Resumen
