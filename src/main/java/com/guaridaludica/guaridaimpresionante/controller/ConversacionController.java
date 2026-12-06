@@ -34,7 +34,8 @@ public class ConversacionController {
     private final ProductoRepository productoRepository;
 
     public ConversacionController(ConversacionService servicio,
-            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService, ProductoRepository productoRepository) {
+            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService,
+            ProductoRepository productoRepository) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
         this.cloudinaryService = cloudinaryService;
@@ -126,6 +127,13 @@ public class ConversacionController {
                         "Me gustaría pedir una variante de «" + pieza.getNombre() + "» (color o ajuste: ).");
             });
         }
+
+        if (principal != null) {
+            List<Conversacion> anteriores = conversacionRepository
+                    .findTop5ByUsuarioEmailIgnoreCaseAndProductoIsNullOrderByUltimaActividadDesc(principal.getName());
+            model.addAttribute("propuestasAnteriores", anteriores);
+        }
+
         return "conversaciones/personalizada";
     }
 

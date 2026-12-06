@@ -44,4 +44,6 @@ public interface ConversacionRepository extends JpaRepository<Conversacion, Long
   boolean existsByUsuarioIdAndEstadoIn(Long usuarioId, Collection<EstadoConversacion> estados);
 
   Page<Conversacion>  findByEstado(EstadoConversacion estado, Pageable pageable);
+  
+  List<Conversacion> findTop5ByUsuarioEmailIgnoreCaseAndProductoIsNullOrderByUltimaActividadDesc(String email);
 }
