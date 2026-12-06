@@ -3,6 +3,7 @@ package com.guaridaludica.guaridaimpresionante.controller;
 import com.guaridaludica.guaridaimpresionante.model.Conversacion;
 import com.guaridaludica.guaridaimpresionante.model.EstadoConversacion;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
+import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService;
 import com.guaridaludica.guaridaimpresionante.service.ConversacionService;
 import com.guaridaludica.guaridaimpresionante.util.Paginas;
@@ -27,12 +28,14 @@ public class AdminMensajeController {
     private final ConversacionService servicio;
     private final ConversacionRepository conversacionRepository;
     private final CloudinaryService cloudinaryService;
+    private final ProductoRepository productoRepository;
 
     public AdminMensajeController(ConversacionService servicio,
-            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService) {
+            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService, ProductoRepository productoRepository) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
         this.cloudinaryService = cloudinaryService;
+        this.productoRepository = productoRepository;
     }
 
     @GetMapping
@@ -69,9 +72,14 @@ public class AdminMensajeController {
 
     @GetMapping("/{id}")
     public String ver(@PathVariable Long id, Model model) {
-        model.addAttribute("conv", servicio.abrirComoGuarida(id));
+        Conversacion conv = servicio.abrirComoGuarida(id);
+        model.addAttribute("conv", conv);
         model.addAttribute("vistaGuarida", true);
         model.addAttribute("accion", "/admin/mensajes/" + id + "/mensajes");
+        if (conv.getProducto() == null) {
+            model.addAttribute("productosCatalogo",
+                    productoRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre")));
+        }
         return "admin/mensaje";
     }
 
@@ -124,6 +132,20 @@ public class AdminMensajeController {
         if (!servicio.actualizarResumenEncargoComoGuarida(id, resumenEncargo)) {
             redirect.addFlashAttribute("error",
                     "Solo puedes indicar o modificar el detalle de piezas y colores mientras la conversación esté en Consulta.");
+        }
+        return "redirect:/admin/mensajes/" + id;
+    }
+
+    @PostMapping("/{id}/vincular-producto")
+    public String vincularProducto(@PathVariable Long id,
+            @RequestParam(required = false) Long productoId,
+            RedirectAttributes redirect) {
+        if (!servicio.vincularProductoComoGuarida(id, productoId)) {
+            redirect.addFlashAttribute("error",
+                    "No se pudo asociar la pieza. Comprueba que la conversación no tenga ya una pieza asignada y que hayas elegido una válida.");
+        } else {
+            redirect.addFlashAttribute("mensajeOk",
+                    "Conversación vinculada a la pieza del catálogo.");
         }
         return "redirect:/admin/mensajes/" + id;
     }

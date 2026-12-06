@@ -299,4 +299,21 @@ public class ConversacionService {
                 guardada.getUsuario().getNombre() + ": " + recortar(descLimpia, 110));
         return guardada;
     }
+
+    @Transactional
+    public boolean vincularProductoComoGuarida(Long conversacionId, Long productoId) {
+        Conversacion c = conversacionRepository.findById(conversacionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (c.getProducto() != null || productoId == null) {
+            return false;
+        }
+        Producto producto = productoRepository.findById(productoId).orElse(null);
+        if (producto == null) {
+            return false;
+        }
+        c.setProducto(producto);
+        c.setUltimaActividad(LocalDateTime.now());
+        c.setSinLeerUsuario(true);
+        return true;
+    }
 }
