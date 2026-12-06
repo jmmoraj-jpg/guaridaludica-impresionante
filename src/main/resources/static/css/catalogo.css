@@ -84,3 +84,28 @@ button.filtro { font: inherit; cursor: pointer; }
         height: 95px;
     }
 }
+
+/* Ajustes finos para 2 columnas en móvil */
+@media (max-width: 575.98px) {
+  #catalogo .row.g-4 {
+    --bs-gutter-x: 0.65rem;
+    --bs-gutter-y: 0.75rem;
+  }
+
+  #catalogo .pieza {
+    padding: 0.65rem;
+  }
+
+  #catalogo .pieza h5 {
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  #catalogo .pieza-desc {
+    font-size: 0.8rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
