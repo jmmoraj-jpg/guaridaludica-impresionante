@@ -141,6 +141,22 @@ public class ConversacionService {
         if (limpio.isEmpty() || limpio.length() > MAX_TEXTO) {
             return false;
         }
+
+        LocalDateTime ahora = LocalDateTime.now();
+        List<Mensaje> mensajesActuales = c.getMensajes();
+        if (!mensajesActuales.isEmpty()) {
+            Mensaje ultimo = mensajesActuales.get(mensajesActuales.size() - 1);
+            boolean mismoRemitente = ultimo.isDeLaGuarida() == deLaGuarida
+                    && ultimo.getAutor() != null
+                    && ultimo.getAutor().getEmail().equalsIgnoreCase(email);
+            boolean mismoTexto = limpio.equals(ultimo.getTexto());
+            boolean dentroDeVentana = ultimo.getFecha() == null
+                    || ultimo.getFecha().isAfter(ahora.minusSeconds(3));
+            if (mismoRemitente && mismoTexto && dentroDeVentana) {
+                return true;
+            }
+        }
+
         Usuario autor = usuarioRepository.findByEmailIgnoreCase(email).orElseThrow();
 
         Mensaje m = new Mensaje();

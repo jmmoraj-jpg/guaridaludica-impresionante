@@ -90,6 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('formMensaje');
     if (!form) return;
     const texto = form.querySelector('textarea');
+    const botonEnviar = form.querySelector('button[type="submit"]');
+    let enviando = false;
 
     // Al entrar, baja hasta el final de la conversación
     form.scrollIntoView({ block: 'end' });
@@ -103,4 +105,38 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    form.addEventListener('submit', function (e) {
+        if (enviando) {
+            e.preventDefault();
+            return;
+        }
+
+        // Si el navegador o el usuario envía algo vacío, no bloqueamos
+        if (texto && texto.value.trim().length === 0) {
+            return;
+        }
+
+        enviando = true;
+        form.dataset.enviando = 'true';
+
+        if (botonEnviar) {
+            if (!botonEnviar.dataset.textoOriginal) {
+                botonEnviar.dataset.textoOriginal = botonEnviar.textContent.trim();
+            }
+            botonEnviar.disabled = true;
+            botonEnviar.textContent = 'Enviando…';
+        }
+    });
+
+    // Si se vuelve atrás desde el historial (bfcache, p. ej. en Safari/móvil), restablece el botón
+    window.addEventListener('pageshow', function () {
+        enviando = false;
+        delete form.dataset.enviando;
+        if (botonEnviar && botonEnviar.dataset.textoOriginal) {
+            botonEnviar.disabled = false;
+            botonEnviar.textContent = botonEnviar.dataset.textoOriginal;
+        }
+    });
+
 });
