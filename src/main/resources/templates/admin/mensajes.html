@@ -19,12 +19,50 @@
                 </div>
 
                 <nav class="filtros" aria-label="Filtro">
-                    <a class="filtro" th:classappend="${!pendientes} ? 'activo'" th:href="@{/admin/mensajes}">Todas</a>
+                    <a class="filtro" th:classappend="${filtro == null} ? 'activo'"
+                        th:href="@{/admin/mensajes(estado=${estadoSeleccionado},tipo=${tipoSeleccionado},q=${q})}">Todas</a>
                     <a class="filtro" th:classappend="${pendientes} ? 'activo'"
-                        th:href="@{/admin/mensajes(filtro='pendientes')}">Sin responder</a>
-                    <a class="filtro" th:classappend="${filtro == 'canceladas'} ? 'activo'"
-                        th:href="@{/admin/mensajes(filtro='canceladas')}">Canceladas</a>
+                        th:href="@{/admin/mensajes(filtro='pendientes',estado=${estadoSeleccionado},tipo=${tipoSeleccionado},q=${q})}">Sin
+                        responder</a>
+                    <a class="filtro" th:classappend="${canceladas} ? 'activo'"
+                        th:href="@{/admin/mensajes(filtro='canceladas',estado=${estadoSeleccionado},tipo=${tipoSeleccionado},q=${q})}">Canceladas</a>
                 </nav>
+
+                <form th:action="@{/admin/mensajes}" method="get" class="row g-2 align-items-end mb-3">
+                    <input type="hidden" name="filtro" th:if="${filtro != null}" th:value="${filtro}">
+
+                    <div class="col-md-5">
+                        <label for="buscarMensajeAdmin" class="form-label small text-secondary mb-1">Buscar</label>
+                        <input type="search" id="buscarMensajeAdmin" name="q" class="form-control form-control-sm"
+                            th:value="${q}" placeholder="Usuario, pieza, idea o último mensaje…">
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <label for="filtroEstadoAdmin" class="form-label small text-secondary mb-1">Estado</label>
+                        <select id="filtroEstadoAdmin" name="estado" class="form-select form-select-sm">
+                            <option value="">Todos los estados</option>
+                            <option th:each="est : ${estados}" th:value="${est.name()}"
+                                th:selected="${estadoSeleccionado == est}" th:text="${est.etiqueta}">Estado</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label for="filtroTipoAdmin" class="form-label small text-secondary mb-1">Tipo</label>
+                        <select id="filtroTipoAdmin" name="tipo" class="form-select form-select-sm">
+                            <option value="" th:selected="${tipoSeleccionado == null}">Todos</option>
+                            <option value="catalogo" th:selected="${tipoSeleccionado == 'catalogo'}">Pieza catálogo
+                            </option>
+                            <option value="personalizada" th:selected="${tipoSeleccionado == 'personalizada'}">
+                                Personalizada</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-pill btn-borde flex-grow-1">Filtrar</button>
+                        <a th:if="${filtro != null or estadoSeleccionado != null or tipoSeleccionado != null or q != null}"
+                            th:href="@{/admin/mensajes}" class="btn btn-sm btn-pill btn-borde">Limpiar</a>
+                    </div>
+                </form>
 
                 <div class="tabla-admin">
                     <table class="table align-middle mb-0">

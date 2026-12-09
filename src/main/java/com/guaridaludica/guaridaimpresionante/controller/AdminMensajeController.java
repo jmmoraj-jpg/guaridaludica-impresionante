@@ -7,17 +7,25 @@ import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService;
 import com.guaridaludica.guaridaimpresionante.service.ConversacionService;
 import com.guaridaludica.guaridaimpresionante.util.Paginas;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin/mensajes")
@@ -31,7 +39,8 @@ public class AdminMensajeController {
     private final ProductoRepository productoRepository;
 
     public AdminMensajeController(ConversacionService servicio,
-            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService, ProductoRepository productoRepository) {
+            ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService,
+            ProductoRepository productoRepository) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
         this.cloudinaryService = cloudinaryService;
@@ -41,32 +50,97 @@ public class AdminMensajeController {
     @GetMapping
     public String bandeja(@RequestParam(defaultValue = "1") int pagina,
             @RequestParam(required = false) String filtro,
+            @RequestParam(required = false) EstadoConversacion estado,
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) String q,
             Model model) {
         boolean pendientes = "pendientes".equals(filtro);
         boolean canceladas = "canceladas".equals(filtro);
+        String filtroLimpio = (filtro == null || filtro.isBlank()) ? null : filtro.trim();
+        String tipoLimpio = (tipo == null || tipo.isBlank()) ? null : tipo.trim();
+        String qLimpio = (q == null || q.isBlank()) ? null : q.trim();
+
+        Specification<Conversacion> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            // Solo conversaciones con al menos un mensaje
+            predicates.add(cb.isNotNull(root.get("ultimoResumen")));
+
+            if (pendientes) {
+                predicates.add(cb.isTrue(root.get("sinLeerGuarida")));
+            } else if (canceladas) {
+                predicates.add(cb.equal(root.get("estado"), EstadoConversacion.CANCELADA));
+            }
+
+            if (estado != null) {
+                predicates.add(cb.equal(root.get("estado"), estado));
+            }
+
+            if ("catalogo".equals(tipoLimpio)) {
+                predicates.add(cb.isNotNull(root.get("producto")));
+            } else if ("personalizada".equals(tipoLimpio)) {
+                predicates.add(cb.isNull(root.get("producto")));
+            }
+
+            if (qLimpio != null) {
+                String patron = "%" + qLimpio.toLowerCase() + "%";
+                Join<Object, Object> usuarioJoin = root.join("usuario", JoinType.LEFT);
+                Join<Object, Object> productoJoin = root.join("producto", JoinType.LEFT);
+
+                Predicate porUsuario = cb.like(cb.lower(usuarioJoin.get("nombre")), patron);
+                Predicate porEmail = cb.like(cb.lower(usuarioJoin.get("email")), patron);
+                Predicate porProducto = cb.like(cb.lower(productoJoin.get("nombre")), patron);
+                Predicate porResumen = cb.like(cb.lower(root.get("ultimoResumen")), patron);
+                Predicate porDetalle = cb.like(cb.lower(root.get("resumenEncargo")), patron);
+
+                // Permite buscar "personalizada" o "idea" para localizar encargos sin producto
+                Predicate porTextoPersonalizada = ("personalizada".contains(qLimpio.toLowerCase())
+                        || "idea".contains(qLimpio.toLowerCase()))
+                                ? cb.isNull(root.get("producto"))
+                                : cb.disjunction();
+
+                predicates.add(cb.or(
+                        porUsuario,
+                        porEmail,
+                        porProducto,
+                        porResumen,
+                        porDetalle,
+                        porTextoPersonalizada));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
 
         Page<Conversacion> page = Paginas.pedir(pagina, i -> {
             Pageable pageable = PageRequest.of(i, POR_PAGINA, Sort.by(Sort.Direction.DESC, "ultimaActividad"));
-            if (pendientes) {
-                return conversacionRepository.findBySinLeerGuaridaTrue(pageable);
-            } else if (canceladas) {
-                return conversacionRepository.findByEstado(EstadoConversacion.CANCELADA, pageable);
-            } else {
-                return conversacionRepository.findByUltimoResumenIsNotNull(pageable);
-            }
+            return conversacionRepository.findAll(spec, pageable);
         });
 
         model.addAttribute("conversaciones", page.getContent());
         Paginas.atributos(model, page);
         model.addAttribute("pendientes", pendientes);
         model.addAttribute("canceladas", canceladas);
-        model.addAttribute("filtro", filtro);
-        
-        String extra = "";
-        if (pendientes) extra = "&filtro=pendientes";
-        else if (canceladas) extra = "&filtro=canceladas";
-        model.addAttribute("extraPaginacion", extra);
-        
+        model.addAttribute("filtro", filtroLimpio);
+        model.addAttribute("estadoSeleccionado", estado);
+        model.addAttribute("estados", EstadoConversacion.values());
+        model.addAttribute("tipoSeleccionado", tipoLimpio);
+        model.addAttribute("q", qLimpio);
+
+        StringBuilder extra = new StringBuilder();
+        if (filtroLimpio != null) {
+            extra.append("&filtro=").append(UriUtils.encodeQueryParam(filtroLimpio, StandardCharsets.UTF_8));
+        }
+        if (estado != null) {
+            extra.append("&estado=").append(UriUtils.encodeQueryParam(estado.name(), StandardCharsets.UTF_8));
+        }
+        if (tipoLimpio != null) {
+            extra.append("&tipo=").append(UriUtils.encodeQueryParam(tipoLimpio, StandardCharsets.UTF_8));
+        }
+        if (qLimpio != null) {
+            extra.append("&q=").append(UriUtils.encodeQueryParam(qLimpio, StandardCharsets.UTF_8));
+        }
+        model.addAttribute("extraPaginacion", extra.toString());
+
         return "admin/mensajes";
     }
 
@@ -88,7 +162,7 @@ public class AdminMensajeController {
             Principal principal, RedirectAttributes redirect) {
         if (!servicio.enviarComoGuarida(id, principal.getName(), texto)) {
             redirect.addFlashAttribute("error",
-                "No se pudo enviar. Comprueba que el mensaje no esté vacío (máximo 2000 caracteres) y que la conversación siga abierta.");
+                    "No se pudo enviar. Comprueba que el mensaje no esté vacío (máximo 2000 caracteres) y que la conversación siga abierta.");
         }
         return "redirect:/admin/mensajes/" + id;
     }
