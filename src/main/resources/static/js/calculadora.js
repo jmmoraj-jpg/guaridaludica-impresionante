@@ -5,6 +5,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const GRAMOS_INICIAL_DEFECTO = 50;
     const MARGEN_DEFECTO = 100;
     const REDONDEO_PASO_EUROS = 0.5;
+    const COSTE_HORA_DEFECTO = 0.10; // Base luz (~0,05 €/h) + desgaste inicial (€/h)
+    const PLUS_DESGASTE_POR_HORA = 0.01; // Incremento €/h por cada hora de impresión
+    const TOPE_PLUS_DESGASTE = 0.15; // Tope máximo adicional en €/h
 
     const selectPieza = document.getElementById("selectPieza");
     const inputMinutos = document.getElementById("minutos");
@@ -185,6 +188,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function calcularCosteHoraDesdeMinutos(minutos) {
+        const mins = parseFloat(minutos);
+        if (isNaN(mins) || mins <= 0) {
+            return COSTE_HORA_DEFECTO;
+        }
+        const horas = mins / 60;
+        const extraDesgaste = Math.min(horas * PLUS_DESGASTE_POR_HORA, TOPE_PLUS_DESGASTE);
+        return COSTE_HORA_DEFECTO + extraDesgaste;
+    }
+
+    function aplicarCosteHoraAutomatico() {
+        if (!inputCosteHora) return;
+        const minutos = parseFloat(inputMinutos.value) || 0;
+        inputCosteHora.value = calcularCosteHoraDesdeMinutos(minutos).toFixed(2);
+    }
+
     // Añadir una nueva fila de color clonando la primera
     btnAnadirFilamento.addEventListener("click", () => {
         const primeraFila = listaFilamentos.querySelector(".fila-filamento");
@@ -239,12 +258,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!selectPieza.value) {
             inputMargen.value = MARGEN_DEFECTO;
             resetearFilamentosPorDefecto(GRAMOS_INICIAL_DEFECTO);
+            aplicarCosteHoraAutomatico();
             calcular();
             return;
         }
 
         const tiempo = parseInt(opcion.dataset.tiempo, 10);
         inputMinutos.value = !isNaN(tiempo) ? tiempo : 0;
+
+        aplicarCosteHoraAutomatico();
 
         const margenGuardado = parseFloat(opcion.dataset.margen);
         inputMargen.value = !isNaN(margenGuardado) ? margenGuardado : MARGEN_DEFECTO;
@@ -275,9 +297,14 @@ document.addEventListener("DOMContentLoaded", () => {
         calcular();
     });
 
+    // Al cambiar los minutos, rellena automáticamente Luz + desgaste (€/h) y recalcula
+    inputMinutos.addEventListener("input", () => {
+        aplicarCosteHoraAutomatico();
+        calcular();
+    });
+
     // Recalcular ante cambios en el resto de parámetros
     [
-        inputMinutos,
         inputCosteHora,
         inputFactorRiesgo,
         inputMargen,
@@ -294,6 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    aplicarCosteHoraAutomatico();
     actualizarBotonesQuitar();
     calcular();
 });
