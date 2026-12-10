@@ -51,11 +51,11 @@
 
     <main class="container" id="catalogo">
         <nav class="filtros" aria-label="Categorías">
-            <a class="filtro" th:classappend="${categoriaActual == null} ? 'activo'" th:href="@{/} + '#catalogo'">Todo</a>
+            <a class="filtro" th:classappend="${categoriaActual == null} ? 'activo'" th:href="@{/}">Todo</a>
 
             <a class="filtro" th:each="c : ${categoriasPrincipales}" th:text="${c.nombre}"
                 th:classappend="${categoriaActual != null and c.slug == categoriaActual.slug} ? 'activo'"
-                th:href="@{/(categoria=${c.slug})} + '#catalogo'">Categoría</a>
+                th:href="@{/(categoria=${c.slug})}">Categoría</a>
 
             <div class="dropdown" th:if="${!categoriasExtra.isEmpty()}">
                 <button type="button" id="botonMasCategorias" class="filtro dropdown-toggle" data-bs-toggle="dropdown"
@@ -67,7 +67,7 @@
                         autocomplete="off">
                     <ul class="list-unstyled mb-0 filtro-lista" id="listaCategorias">
                         <li th:each="c : ${categoriasExtra}">
-                            <a class="dropdown-item" th:href="@{/(categoria=${c.slug})} + '#catalogo'"
+                            <a class="dropdown-item" th:href="@{/(categoria=${c.slug})}"
                                 th:text="${c.nombre}">Categoría</a>
                         </li>
                     </ul>
@@ -75,7 +75,7 @@
             </div>
         </nav>
 
-         <div class="row row-cols-2 row-cols-lg-4 g-4">
+        <div class="row row-cols-2 row-cols-lg-4 g-4">
             <div class="col" th:each="p, iter : ${productos}">
                 <div class="pieza-wrap">
                     <a class="pieza-enlace" th:href="@{/pieza/{id}(id=${p.id})}">
@@ -286,9 +286,9 @@
     </section>
 
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
-    <script th:src="@{/js/catalogo-categorias.js}"></script>
     <script th:src="@{/js/impresora-vivo.js}"></script>
     <script th:src="@{/js/inspiracion-3d.js}"></script>
+    <script th:src="@{/js/catalogo-filtro-ajax.js}"></script>
 </body>
 
 </html>

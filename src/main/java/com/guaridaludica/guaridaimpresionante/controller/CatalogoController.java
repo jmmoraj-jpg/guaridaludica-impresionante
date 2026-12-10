@@ -76,7 +76,8 @@ public class CatalogoController {
         }
 
         Page<Producto> page = Paginas.pedir(pagina, i -> {
-            Pageable pageable = PageRequest.of(i, PRODUCTOS_POR_PAGINA, Sort.by(Sort.Direction.DESC, "id"));
+            Pageable pageable = PageRequest.of(i, PRODUCTOS_POR_PAGINA,
+                    Sort.by(Sort.Direction.ASC, "orden").and(Sort.by(Sort.Direction.DESC, "id")));
             return actual == null
                     ? productoRepository.findByVisibleTrue(pageable)
                     : productoRepository.buscarPorCategoria(actual.getSlug(), pageable);

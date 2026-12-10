@@ -51,7 +51,7 @@ public class Producto {
 
     @DecimalMin(value = "0.0", message = "No puede ser negativo")
     private Double precioSugerido;
-    
+
     @DecimalMin(value = "0.0", message = "No puede ser negativo")
     private Double extras;
 
@@ -69,6 +69,9 @@ public class Producto {
     @Min(value = 0, message = "El stock no puede ser negativo")
     @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer stock = 0;
+
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer orden = 0;
 
     public String getTiempoTexto() {
         if (tiempoImpresionMinutos == null)

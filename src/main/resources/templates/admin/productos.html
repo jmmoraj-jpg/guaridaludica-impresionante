@@ -26,7 +26,8 @@
                 <div th:if="${error}" class="alert alert-warning" th:text="${error}"></div>
 
                 <form th:action="@{/admin/productos}" method="get" class="buscador-admin d-flex gap-2 mb-3">
-                    <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Buscar pieza por nombre…">
+                    <input type="search" name="q" th:value="${q}" class="form-control"
+                        placeholder="Buscar pieza por nombre…">
                     <button type="submit" class="btn btn-pill btn-menta">Buscar</button>
                     <a th:if="${q != null}" th:href="@{/admin/productos}" class="btn btn-pill btn-borde">Limpiar</a>
                 </form>
@@ -39,21 +40,23 @@
                                 <th>Coste / Sugerido</th>
                                 <th>Estado</th>
                                 <th class="text-center">Stock</th>
+                                <th class="text-center">Orden</th>
                                 <th class="text-end">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr th:each="p : ${productos}" th:id="'pieza-' + ${p.id}"
+                        <tbody th:attr="data-pagina=${pagina}, data-total-paginas=${totalPaginas}">
+                            <tr th:each="p, st : ${productos}" th:id="'pieza-' + ${p.id}"
                                 th:with="stockActual=${p.stock != null ? p.stock : 0}"
                                 th:classappend="${stockActual == 0} ? 'fila-stock-cero' : (${stockActual == 1} ? 'fila-stock-uno' : '')">
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
-                                        <img th:if="${p.imagenUrl != null}" th:src="${p.imagenUrl}" class="mini flex-shrink-0" alt="">
+                                        <img th:if="${p.imagenUrl != null}" th:src="${p.imagenUrl}"
+                                            class="mini flex-shrink-0" alt="">
                                         <div>
                                             <div class="fw-semibold" th:text="${p.nombre}">Nombre</div>
                                             <div class="mt-1" th:if="${!p.categorias.isEmpty()}">
-                                                <span class="etiqueta etiqueta-categoria me-1" th:each="c : ${p.categorias}"
-                                                    th:text="${c.nombre}">Cat</span>
+                                                <span class="etiqueta etiqueta-categoria me-1"
+                                                    th:each="c : ${p.categorias}" th:text="${c.nombre}">Cat</span>
                                             </div>
                                         </div>
                                     </div>
@@ -75,7 +78,8 @@
                                                 </span>
                                             </div>
                                         </div>
-                                        <span class="text-secondary small" th:unless="${p.precioSugerido != null}">— Sin calcular —</span>
+                                        <span class="text-secondary small" th:unless="${p.precioSugerido != null}">— Sin
+                                            calcular —</span>
                                     </a>
                                 </td>
                                 <td>
@@ -84,20 +88,18 @@
                                 </td>
                                 <td class="align-middle text-center">
                                     <div class="d-inline-flex align-items-center gap-1">
-                                        <form th:action="@{/admin/productos/{id}/stock(id=${p.id})}" method="post" class="m-0">
-                                            <input type="hidden" name="delta" value="-1" />
-                                            <input type="hidden" name="pagina" th:value="${pagina}" />
-                                            <input type="hidden" name="q" th:if="${q != null}" th:value="${q}" />
+                                        <form th:action="@{/admin/productos/{id}/stock(id=${p.id})}" method="post"
+                                            class="m-0">
+                                            <input type="hidden" name="delta" value="-1" />                                        
                                             <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-0"
                                                 title="Restar 1">-</button>
                                         </form>
 
                                         <span class="fw-bold px-2" th:text="${stockActual}">0</span>
 
-                                        <form th:action="@{/admin/productos/{id}/stock(id=${p.id})}" method="post" class="m-0">
+                                        <form th:action="@{/admin/productos/{id}/stock(id=${p.id})}" method="post"
+                                            class="m-0">
                                             <input type="hidden" name="delta" value="1" />
-                                            <input type="hidden" name="pagina" th:value="${pagina}" />
-                                            <input type="hidden" name="q" th:if="${q != null}" th:value="${q}" />
                                             <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-0"
                                                 title="Sumar 1">+</button>
                                         </form>
@@ -119,13 +121,36 @@
                                             <button type="submit" class="btn btn-sm btn-pill btn-borde text-nowrap"
                                                 th:text="${p.visible} ? 'Ocultar' : 'Mostrar'">Ocultar</button>
                                         </form>
-                                        <form th:action="@{/admin/productos/{id}/borrar(id=${p.id})}" method="post" class="m-0"
+                                        <form th:action="@{/admin/productos/{id}/borrar(id=${p.id})}" method="post"
+                                            class="m-0"
                                             onsubmit="return confirm('¿Borrar esta pieza y todas sus imágenes?')">
                                             <button type="submit"
                                                 class="btn btn-sm btn-pill btn-borde text-nowrap">Borrar</button>
                                         </form>
                                     </div>
                                 </td>
+
+                                <td class="align-middle text-center">
+                                    <div class="d-inline-flex align-items-center gap-1" th:if="${q == null}">
+                                        <form th:action="@{/admin/productos/{id}/subir(id=${p.id})}" method="post"
+                                            class="m-0">
+                                            <input type="hidden" name="pagina" th:value="${pagina}" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-0"
+                                                th:disabled="${st.first and pagina == 1}"
+                                                title="Subir en el orden">↑</button>
+                                        </form>
+
+                                        <form th:action="@{/admin/productos/{id}/bajar(id=${p.id})}" method="post"
+                                            class="m-0">
+                                            <input type="hidden" name="pagina" th:value="${pagina}" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-0"
+                                                th:disabled="${st.last and (totalPaginas == null or pagina == totalPaginas)}"
+                                                title="Bajar en el orden">↓</button>
+                                        </form>
+                                    </div>
+                                    <small class="text-muted" th:if="${q != null}">Limpia el filtro para ordenar</small>
+                                </td>
+
                             </tr>
                         </tbody>
                     </table>
@@ -141,6 +166,8 @@
     </div>
 
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+    <script th:src="@{/js/admin-productos-orden.js}"></script>
+    <script th:src="@{/js/admin-productos-stock.js}"></script>
 </body>
 
 </html>

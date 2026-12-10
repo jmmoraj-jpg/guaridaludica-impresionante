@@ -57,7 +57,8 @@ public class AdminProductoController {
         String busqueda = (q == null || q.isBlank()) ? null : q.trim();
 
         Page<Producto> page = Paginas.pedir(pagina, i -> {
-            Pageable pageable = PageRequest.of(i, POR_PAGINA, Sort.by(Sort.Direction.DESC, "id"));
+            Pageable pageable = PageRequest.of(i, POR_PAGINA,
+                    Sort.by(Sort.Direction.ASC, "orden").and(Sort.by(Sort.Direction.DESC, "id")));
             return busqueda == null
                     ? productoRepository.findAll(pageable)
                     : productoRepository.findByNombreContainingIgnoreCase(busqueda, pageable);
@@ -133,8 +134,6 @@ public class AdminProductoController {
     @PostMapping("/{id}/stock")
     public String actualizarStockRapido(@PathVariable Long id,
             @RequestParam int delta,
-            @RequestParam(defaultValue = "1") int pagina,
-            @RequestParam(required = false) String q,
             RedirectAttributes redirect) {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -148,17 +147,7 @@ public class AdminProductoController {
         precioAjusteService.recalcularProducto(producto);
 
         redirect.addFlashAttribute("mensaje", "Stock y precio actualizados para: " + producto.getNombre());
-
-        int paginaSegura = Math.max(1, pagina);
-        StringBuilder url = new StringBuilder("redirect:/admin/productos?pagina=").append(paginaSegura);
-
-        if (q != null && !q.isBlank()) {
-            String qCodificada = UriUtils.encodeQueryParam(q.trim(), StandardCharsets.UTF_8);
-            url.append("&q=").append(qCodificada);
-        }
-
-        url.append("#pieza-").append(id);
-        return url.toString();
+        return "redirect:/admin/productos";
     }
 
     @PostMapping("/recalcular-precios")
@@ -168,5 +157,38 @@ public class AdminProductoController {
                 "Precios recalculados en " + totalRecalculadas + " " + (totalRecalculadas == 1 ? "pieza" : "piezas")
                         + ".");
         return "redirect:/admin/productos";
+    }
+
+    @PostMapping("/{id}/subir")
+    public String subir(@PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pagina,
+            @RequestParam(required = false) String q,
+            RedirectAttributes redirect) {
+        if (servicioProductoAdminService.moverOrden(id, true)) {
+            redirect.addFlashAttribute("mensaje", "Orden actualizado");
+        }
+        return redirigirListado(id, pagina, q);
+    }
+
+    @PostMapping("/{id}/bajar")
+    public String bajar(@PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pagina,
+            @RequestParam(required = false) String q,
+            RedirectAttributes redirect) {
+        if (servicioProductoAdminService.moverOrden(id, false)) {
+            redirect.addFlashAttribute("mensaje", "Orden actualizado");
+        }
+        return redirigirListado(id, pagina, q);
+    }
+
+    private String redirigirListado(Long id, int pagina, String q) {
+        int paginaSegura = Math.max(1, pagina);
+        StringBuilder url = new StringBuilder("redirect:/admin/productos?pagina=").append(paginaSegura);
+        if (q != null && !q.isBlank()) {
+            String qCodificada = UriUtils.encodeQueryParam(q.trim(), StandardCharsets.UTF_8);
+            url.append("&q=").append(qCodificada);
+        }
+        url.append("#pieza-").append(id);
+        return url.toString();
     }
 }

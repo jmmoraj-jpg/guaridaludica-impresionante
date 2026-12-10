@@ -11,6 +11,10 @@ import com.guaridaludica.guaridaimpresionante.repository.FavoritoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.FilamentoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ImpresionRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,6 +55,15 @@ public class ProductoAdminService {
         Producto p = (form.getId() == null)
                 ? new Producto()
                 : productoRepository.findWithImagenesById(form.getId()).orElseThrow();
+
+        if (form.getId() == null) {
+            Integer minOrden = productoRepository.findAll(Sort.by(Sort.Direction.ASC, "orden")).stream()
+                    .map(Producto::getOrden)
+                    .filter(o -> o != null)
+                    .min(Integer::compareTo)
+                    .orElse(1);
+            p.setOrden(minOrden - 1);
+        }
 
         p.setNombre(form.getNombre().trim());
         p.setDescripcion(vacioANulo(form.getDescripcion()));
@@ -187,5 +200,61 @@ public class ProductoAdminService {
 
     private String vacioANulo(String s) {
         return (s == null || s.isBlank()) ? null : s.trim();
+    }
+
+    @Transactional
+    public boolean moverOrden(Long id, boolean subir) {
+        Producto actual = productoRepository.findById(id).orElse(null);
+        if (actual == null) {
+            return false;
+        }
+
+        int ordenActual = actual.getOrden() != null ? actual.getOrden() : 0;
+        Pageable uno = PageRequest.of(0, 1);
+
+        Producto vecina = subir
+                ? productoRepository.buscarAnteriorEnOrden(ordenActual, actual.getId(), uno).stream().findFirst()
+                        .orElse(null)
+                : productoRepository.buscarSiguienteEnOrden(ordenActual, actual.getId(), uno).stream().findFirst()
+                        .orElse(null);
+
+        if (vecina == null) {
+            return false;
+        }
+
+        // Si ambas tienen exactamente el mismo 'orden', renumeramos la lista global
+        // para que el intercambio de posición sea inequívoco
+        int ordenVecina = vecina.getOrden() != null ? vecina.getOrden() : 0;
+        if (ordenActual == ordenVecina) {
+            List<Producto> todas = productoRepository.findAll(
+                    Sort.by(Sort.Direction.ASC, "orden").and(Sort.by(Sort.Direction.DESC, "id")));
+            for (int i = 0; i < todas.size(); i++) {
+                todas.get(i).setOrden(i * 10);
+            }
+            productoRepository.saveAll(todas);
+            productoRepository.flush();
+
+            int idxActual = -1;
+            for (int i = 0; i < todas.size(); i++) {
+                if (todas.get(i).getId().equals(id)) {
+                    idxActual = i;
+                    break;
+                }
+            }
+            int idxDestino = subir ? idxActual - 1 : idxActual + 1;
+            if (idxActual < 0 || idxDestino < 0 || idxDestino >= todas.size()) {
+                return false;
+            }
+            Producto a = todas.get(idxActual);
+            Producto b = todas.get(idxDestino);
+            int tmp = a.getOrden();
+            a.setOrden(b.getOrden());
+            b.setOrden(tmp);
+            return true;
+        }
+
+        actual.setOrden(ordenVecina);
+        vecina.setOrden(ordenActual);
+        return true;
     }
 }

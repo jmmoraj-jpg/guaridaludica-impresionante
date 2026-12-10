@@ -36,4 +36,20 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     @Query("select distinct p from Producto p join p.filamentosUsados pf where pf.filamento.id = :filamentoId")
     List<Producto> buscarPorFilamentoId(@Param("filamentoId") Long filamentoId);
+
+    @Query("""
+            select p from Producto p
+            where p.orden < :orden
+               or (p.orden = :orden and p.id > :id)
+            order by p.orden desc, p.id asc
+            """)
+    List<Producto> buscarAnteriorEnOrden(@Param("orden") int orden, @Param("id") Long id, Pageable pageable);
+
+    @Query("""
+            select p from Producto p
+            where p.orden > :orden
+               or (p.orden = :orden and p.id < :id)
+            order by p.orden asc, p.id desc
+            """)
+    List<Producto> buscarSiguienteEnOrden(@Param("orden") int orden, @Param("id") Long id, Pageable pageable);
 }

@@ -83,10 +83,6 @@
     border: 1px solid #f5d47a;
 }
 
-tr[id^="pieza-"] {
-    scroll-margin-top: 88px;
-}
-
 .admin-shell {
     display: grid;
     grid-template-columns: 245px minmax(0, 1fr);
