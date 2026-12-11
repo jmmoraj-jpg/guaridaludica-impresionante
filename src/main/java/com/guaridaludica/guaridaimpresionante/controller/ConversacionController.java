@@ -3,6 +3,7 @@ package com.guaridaludica.guaridaimpresionante.controller;
 import com.guaridaludica.guaridaimpresionante.model.Conversacion;
 import com.guaridaludica.guaridaimpresionante.model.EstadoConversacion;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
+import com.guaridaludica.guaridaimpresionante.repository.FilamentoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService.ImagenSubida;
@@ -32,14 +33,16 @@ public class ConversacionController {
     private final ConversacionRepository conversacionRepository;
     private final CloudinaryService cloudinaryService;
     private final ProductoRepository productoRepository;
+    private final FilamentoRepository filamentoRepository;
 
     public ConversacionController(ConversacionService servicio,
             ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService,
-            ProductoRepository productoRepository) {
+            ProductoRepository productoRepository, FilamentoRepository filamentoRepository) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
         this.cloudinaryService = cloudinaryService;
         this.productoRepository = productoRepository;
+        this.filamentoRepository = filamentoRepository;
     }
 
     @GetMapping
@@ -69,16 +72,22 @@ public class ConversacionController {
         if (existente != null) {
             return "redirect:/conversaciones/" + existente.getId();
         }
-        model.addAttribute("conv", servicio.borrador(principal.getName(), productoId));
+        Conversacion borrador = servicio.borrador(principal.getName(), productoId);
+        model.addAttribute("conv", borrador);
         model.addAttribute("vistaGuarida", false);
         model.addAttribute("accion", "/conversaciones/nueva/" + productoId + "/mensajes");
+        prepararColoresDisponibles(borrador, model);
         return "conversacion";
     }
 
     @PostMapping("/nueva/{productoId}/mensajes")
-    public String enviarPrimero(@PathVariable Long productoId, @RequestParam String texto,
-            Principal principal, RedirectAttributes redirect) {
-        Conversacion c = servicio.iniciarConMensaje(principal.getName(), productoId, texto);
+    public String enviarPrimero(@PathVariable Long productoId,
+            @RequestParam String texto,
+            @RequestParam(value = "colores", required = false) List<String> colores,
+            @RequestParam(value = "cantidades", required = false) List<Integer> cantidades,
+            Principal principal,
+            RedirectAttributes redirect) {
+        Conversacion c = servicio.iniciarConMensaje(principal.getName(), productoId, texto, colores, cantidades);
         if (c == null) {
             redirect.addFlashAttribute("error", "Escribe un mensaje (máximo 2000 caracteres).");
             return "redirect:/conversaciones/nueva/" + productoId;
@@ -88,9 +97,11 @@ public class ConversacionController {
 
     @GetMapping("/{id}")
     public String ver(@PathVariable Long id, Principal principal, Model model) {
-        model.addAttribute("conv", servicio.abrirComoUsuario(id, principal.getName()));
+        Conversacion conv = servicio.abrirComoUsuario(id, principal.getName());
+        model.addAttribute("conv", conv);
         model.addAttribute("vistaGuarida", false);
         model.addAttribute("accion", "/conversaciones/" + id + "/mensajes");
+        prepararColoresDisponibles(conv, model);
         return "conversacion";
     }
 
@@ -182,5 +193,47 @@ public class ConversacionController {
         }
 
         return "redirect:/conversaciones/" + creada.getId();
+    }
+
+    private void prepararColoresDisponibles(Conversacion conv, Model model) {
+        boolean puedeElegirColor = conv != null
+                && conv.getProducto() != null
+                && !conv.getProducto().isMulticolor()
+                && conv.getEstado() == EstadoConversacion.CONSULTA;
+        model.addAttribute("puedeElegirColor", puedeElegirColor);
+
+        if (!puedeElegirColor) {
+            model.addAttribute("coloresDisponibles", List.of());
+            return;
+        }
+
+        List<String> opciones = conv.getProducto().getFilamentosDisponibles().stream()
+                .filter(f -> f != null && f.getNombre() != null && !f.getNombre().isBlank())
+                .map(f -> f.getNombre().trim())
+                .distinct()
+                .toList();
+
+        if (opciones.isEmpty() && filamentoRepository != null) {
+            opciones = filamentoRepository.findAll().stream()
+                    .filter(f -> f != null && f.isActivo() && f.getNombre() != null && !f.getNombre().isBlank())
+                    .map(f -> f.getNombre().trim())
+                    .distinct()
+                    .toList();
+        }
+
+        model.addAttribute("coloresDisponibles", opciones);
+    }
+
+    @PostMapping("/{id}/detalle-encargo")
+    public String guardarSeleccionUsuario(@PathVariable Long id,
+            @RequestParam(value = "colores", required = false) List<String> colores,
+            @RequestParam(value = "cantidades", required = false) List<Integer> cantidades,
+            Principal principal,
+            RedirectAttributes redirect) {
+        if (!servicio.actualizarSeleccionUsuario(id, principal.getName(), colores, cantidades)) {
+            redirect.addFlashAttribute("error",
+                    "Solo puedes elegir cantidad y color en Consulta y para piezas no multicolor.");
+        }
+        return "redirect:/conversaciones/" + id;
     }
 }

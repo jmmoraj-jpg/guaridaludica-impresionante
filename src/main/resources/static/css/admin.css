@@ -248,3 +248,22 @@
     }
     
 }
+
+/* Barra de búsqueda y filtros en administración */
+.filtros-admin .form-control,
+.filtros-admin .form-select {
+    border: 2px solid var(--borde);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--texto);
+    padding: .5rem 1.1rem;
+    box-shadow: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.filtros-admin .form-control:focus,
+.filtros-admin .form-select:focus {
+    border-color: var(--menta);
+    box-shadow: 0 0 0 0.2rem rgba(70, 181, 141, 0.18);
+    outline: none;
+}

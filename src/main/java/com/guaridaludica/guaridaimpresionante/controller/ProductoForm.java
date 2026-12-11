@@ -47,6 +47,8 @@ public class ProductoForm {
 
     private boolean novedad;
 
+    private boolean multicolor;
+
     private Double costeProduccion;
     private Double margenBeneficioAplicado;
     private Double precioSugerido;
@@ -78,6 +80,7 @@ public class ProductoForm {
         f.setFondoCm(p.getFondoCm());
         f.setVisible(p.isVisible());
         f.setNovedad(p.isNovedad());
+        f.setMulticolor(p.isMulticolor());
         // Copiar los datos económicos calculados
         f.setCosteProduccion(p.getCosteProduccion());
         f.setMargenBeneficioAplicado(p.getMargenBeneficioAplicado());

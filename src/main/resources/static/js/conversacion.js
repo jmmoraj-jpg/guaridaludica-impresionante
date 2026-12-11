@@ -87,6 +87,47 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Selección dinámica de cantidad y color en CONSULTA (piezas no multicolor)
+    const contenedor = document.getElementById('filasSeleccionColor');
+    const btnAnadir = document.getElementById('btnAnadirLineaColor');
+    if (contenedor && btnAnadir && !btnAnadir.dataset.ligado) {
+        btnAnadir.dataset.ligado = 'si';
+
+        function actualizarBotonesQuitar() {
+            const filas = contenedor.querySelectorAll('.fila-seleccion-color');
+            filas.forEach(function (fila, idx) {
+                const btnQuitar = fila.querySelector('.btn-quitar-linea');
+                if (btnQuitar) {
+                    btnQuitar.classList.toggle('d-none', filas.length === 1 && idx === 0);
+                }
+            });
+        }
+
+        btnAnadir.addEventListener('click', function () {
+            const primera = contenedor.querySelector('.fila-seleccion-color');
+            if (!primera) return;
+            const clon = primera.cloneNode(true);
+            const inputCant = clon.querySelector('input[name="cantidades"]');
+            const selectColor = clon.querySelector('select[name="colores"]');
+            if (inputCant) inputCant.value = 1;
+            if (selectColor) selectColor.selectedIndex = 0;
+            contenedor.appendChild(clon);
+            actualizarBotonesQuitar();
+        });
+
+        contenedor.addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-quitar-linea');
+            if (!btn) return;
+            const fila = btn.closest('.fila-seleccion-color');
+            if (fila && contenedor.querySelectorAll('.fila-seleccion-color').length > 1) {
+                fila.remove();
+                actualizarBotonesQuitar();
+            }
+        });
+
+        actualizarBotonesQuitar();
+    }
+
     const form = document.getElementById('formMensaje');
     if (!form) return;
     const texto = form.querySelector('textarea');

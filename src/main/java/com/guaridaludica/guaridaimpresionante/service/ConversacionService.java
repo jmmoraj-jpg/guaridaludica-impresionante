@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -58,10 +59,9 @@ public class ConversacionService {
         return nuevaConversacion(email, productoId);
     }
 
-    // Crea la conversación y su primer mensaje a la vez. Devuelve null si el texto
-    // no es válido
     @Transactional
-    public Conversacion iniciarConMensaje(String email, Long productoId, String texto) {
+    public Conversacion iniciarConMensaje(String email, Long productoId, String texto,
+            List<String> colores, List<Integer> cantidades) {
         Conversacion c = buscarAbierta(email, productoId);
         boolean eraNueva = (c == null);
         if (eraNueva) {
@@ -69,6 +69,13 @@ public class ConversacionService {
         }
         if (!anadir(c, email, texto, false)) {
             return null;
+        }
+        if (c.getProducto() != null && !c.getProducto().isMulticolor()
+                && c.getEstado() == EstadoConversacion.CONSULTA) {
+            String resumenCalculado = construirResumenEncargo(c.getProducto(), colores, cantidades);
+            if (resumenCalculado != null) {
+                c.setResumenEncargo(resumenCalculado);
+            }
         }
         Conversacion guardada = conversacionRepository.save(c);
         if (eraNueva) {
@@ -81,6 +88,46 @@ public class ConversacionService {
                     guardada.getUsuario().getNombre() + ": " + resumen);
         }
         return guardada;
+    }
+
+    @Transactional
+    public boolean actualizarSeleccionUsuario(Long id, String email,
+            List<String> colores, List<Integer> cantidades) {
+        Conversacion c = abrirComoUsuario(id, email);
+        if (c.getEstado() != EstadoConversacion.CONSULTA || c.getEstado().isCerrada()) {
+            return false;
+        }
+        if (c.getProducto() == null || c.getProducto().isMulticolor()) {
+            return false;
+        }
+        String resumen = construirResumenEncargo(c.getProducto(), colores, cantidades);
+        if (resumen == null || resumen.isBlank()) {
+            return false;
+        }
+        c.setResumenEncargo(resumen);
+        c.setUltimaActividad(LocalDateTime.now());
+        c.setSinLeerGuarida(true);
+        return true;
+    }
+
+    private String construirResumenEncargo(Producto producto, List<String> colores, List<Integer> cantidades) {
+        if (colores == null || cantidades == null || colores.isEmpty() || cantidades.isEmpty()) {
+            return null;
+        }
+        int totalLineas = Math.min(colores.size(), cantidades.size());
+        List<String> partes = new ArrayList<>();
+        for (int i = 0; i < totalLineas; i++) {
+            String color = colores.get(i) == null ? "" : colores.get(i).trim();
+            Integer cant = cantidades.get(i);
+            if (!color.isEmpty() && cant != null && cant > 0) {
+                partes.add(cant + " × " + color);
+            }
+        }
+        if (partes.isEmpty()) {
+            return null;
+        }
+        String texto = String.join(", ", partes);
+        return texto.length() > 200 ? texto.substring(0, 197) + "…" : texto;
     }
 
     private Conversacion nuevaConversacion(String email, Long productoId) {

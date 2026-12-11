@@ -102,6 +102,7 @@ public class ProductoAdminService {
         p.setStock(form.getStock() != null ? form.getStock() : 0);
         p.setVisible(form.isVisible());
         p.setNovedad(form.isNovedad());
+        p.setMulticolor(form.isMulticolor());
 
         // 1. Imágenes marcadas para eliminar
         if (eliminar != null && !eliminar.isEmpty()) {

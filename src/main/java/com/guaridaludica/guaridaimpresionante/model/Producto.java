@@ -66,6 +66,9 @@ public class Producto {
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean novedad;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean multicolor;
+
     @Min(value = 0, message = "El stock no puede ser negativo")
     @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer stock = 0;

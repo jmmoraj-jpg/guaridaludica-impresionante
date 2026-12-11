@@ -273,3 +273,17 @@ a.pag-enlace:hover { border-color: var(--salmon); color: var(--texto); }
     opacity: 1;
     background-color: rgba(24, 24, 27, 0.65);
 }
+
+.fila-seleccion-color .form-control,
+.fila-seleccion-color .form-select {
+    border: 2px solid var(--borde);
+    border-radius: 14px;
+    background-color: #fff;
+    color: var(--texto);
+}
+
+.fila-seleccion-color .form-control:focus,
+.fila-seleccion-color .form-select:focus {
+    border-color: var(--menta);
+    box-shadow: 0 0 0 0.2rem rgba(70, 181, 141, 0.2);
+}
