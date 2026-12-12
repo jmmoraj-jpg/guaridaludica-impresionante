@@ -4,6 +4,7 @@ import com.guaridaludica.guaridaimpresionante.model.Conversacion;
 import com.guaridaludica.guaridaimpresionante.model.EstadoConversacion;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
+import com.guaridaludica.guaridaimpresionante.repository.UsuarioRepository;
 import com.guaridaludica.guaridaimpresionante.service.CloudinaryService;
 import com.guaridaludica.guaridaimpresionante.service.ConversacionService;
 import com.guaridaludica.guaridaimpresionante.util.Paginas;
@@ -37,14 +38,16 @@ public class AdminMensajeController {
     private final ConversacionRepository conversacionRepository;
     private final CloudinaryService cloudinaryService;
     private final ProductoRepository productoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public AdminMensajeController(ConversacionService servicio,
             ConversacionRepository conversacionRepository, CloudinaryService cloudinaryService,
-            ProductoRepository productoRepository) {
+            ProductoRepository productoRepository, UsuarioRepository usuarioRepository) {
         this.servicio = servicio;
         this.conversacionRepository = conversacionRepository;
         this.cloudinaryService = cloudinaryService;
         this.productoRepository = productoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @GetMapping
@@ -222,5 +225,30 @@ public class AdminMensajeController {
                     "Conversación vinculada a la pieza del catálogo.");
         }
         return "redirect:/admin/mensajes/" + id;
+    }
+
+    @GetMapping("/nueva")
+    public String nuevaConversacion(Model model) {
+        model.addAttribute("usuarios", usuarioRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre")));
+        model.addAttribute("productos", productoRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre")));
+        return "admin/mensaje-nueva";
+    }
+
+    @PostMapping("/nueva")
+    public String crearConversacion(@RequestParam(required = false) Long usuarioId,
+            @RequestParam(required = false) Long productoId,
+            @RequestParam(required = false) BigDecimal precio,
+            @RequestParam String texto,
+            Principal principal,
+            RedirectAttributes redirect) {
+        Conversacion creada = servicio.crearComoGuarida(
+                principal.getName(), usuarioId, productoId, texto, precio);
+        if (creada == null) {
+            redirect.addFlashAttribute("error",
+                    "No se pudo iniciar la conversación. Revisa el destinatario, el mensaje (máx. 2000 caracteres) y el precio si lo indicas.");
+            return "redirect:/admin/mensajes/nueva";
+        }
+        redirect.addFlashAttribute("mensajeOk", "Conversación iniciada correctamente.");
+        return "redirect:/admin/mensajes/" + creada.getId();
     }
 }

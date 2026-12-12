@@ -379,4 +379,62 @@ public class ConversacionService {
         c.setSinLeerUsuario(true);
         return true;
     }
+
+    @Transactional
+    public Conversacion crearComoGuarida(String emailRemitente, Long usuarioDestinatarioId,
+            Long productoId, String texto, BigDecimal precio) {
+        if (usuarioDestinatarioId == null) {
+            return null;
+        }
+        String limpio = texto == null ? "" : texto.trim();
+        if (limpio.isEmpty() || limpio.length() > MAX_TEXTO) {
+            return null;
+        }
+        if (precio != null && precio.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        Usuario remitente = usuarioRepository.findByEmailIgnoreCase(emailRemitente).orElseThrow();
+        Usuario destinatario = usuarioRepository.findById(usuarioDestinatarioId).orElse(null);
+        if (destinatario == null) {
+            return null;
+        }
+
+        Producto producto = null;
+        if (productoId != null) {
+            producto = productoRepository.findById(productoId).orElse(null);
+            if (producto == null) {
+                return null;
+            }
+        }
+
+        Conversacion c = new Conversacion();
+        c.setUsuario(destinatario);
+        c.setProducto(producto);
+        c.setEstado(EstadoConversacion.CONSULTA);
+        c.setPrecio(precio);
+
+        Mensaje m = new Mensaje();
+        m.setAutor(remitente);
+        m.setTexto(limpio);
+        m.setDeLaGuarida(true);
+        c.addMensaje(m);
+
+        LocalDateTime ahora = LocalDateTime.now();
+        c.setUltimaActividad(ahora);
+        c.setUltimoResumen(limpio.length() > 120 ? limpio.substring(0, 117) + "…" : limpio);
+        c.setSinLeerUsuario(true);
+        c.setSinLeerGuarida(false);
+
+        Conversacion guardada = conversacionRepository.save(c);
+
+        String pieza = nombrePieza(guardada);
+        pushNotificationService.notificarNuevaActividadConversacion(
+                guardada,
+                true,
+                "Nuevo mensaje de La Guarida (" + pieza + ")",
+                recortar(limpio, 110));
+
+        return guardada;
+    }
 }
