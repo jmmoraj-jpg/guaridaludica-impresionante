@@ -319,11 +319,11 @@ a.badge-nuevo:hover {
 }
 
 /* Asegura que el contenido principal quede por encima de las formas de fondo */
-body > nav,
-body > header,
-body > main,
-body > section,
-body > footer {
+body>nav,
+body>header,
+body>main,
+body>section,
+body>footer {
     position: relative;
     z-index: 1;
 }
@@ -333,4 +333,42 @@ body > footer {
         transform: none !important;
         transition: none !important;
     }
+}
+
+/* Carrusel en la posición de la tarjeta de la impresora */
+.hero-carrusel {
+    position: absolute;
+    left: 6%;
+    right: 4%;
+    bottom: 0;
+    z-index: 4;
+}
+
+.hero-carrusel .tarjeta-impresora {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+}
+
+.hero-carrusel .banner-idea-link {
+    max-height: 175px;
+}
+
+.hero-carrusel .banner-idea-link img {
+    max-height: 175px;
+    object-fit: cover;
+}
+
+.hero-carrusel .carousel-indicators [data-bs-target] {
+    width: 16px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--gris, #6c757d);
+    opacity: 0.35;
+}
+
+.hero-carrusel .carousel-indicators .active {
+    opacity: 0.9;
 }

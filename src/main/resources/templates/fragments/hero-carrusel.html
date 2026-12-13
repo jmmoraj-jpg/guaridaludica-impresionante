@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="carrusel" id="heroCarrusel"
+        class="carousel slide hero-carrusel" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-inner">
+            <!-- Diapositiva 1: Estado de la impresora (mantiene #tarjetaImpresora intacto para impresora-vivo.js) -->
+            <div class="carousel-item active">
+                <div th:replace="~{fragments/impresora :: tarjeta}"></div>
+            </div>
+
+            <!-- Diapositiva 2: Banner proponer idea -->
+            <div class="carousel-item">
+                <a sec:authorize="!isAuthenticated()" th:href="@{/registro}"
+                    class="d-block rounded-4 overflow-hidden shadow-sm border text-decoration-none banner-idea-link"
+                    aria-label="¿Tienes una idea en 3D? Crea tu cuenta para proponerla">
+                    <img th:src="@{/img/banner-proponer-idea.png}"
+                        alt="¿Tienes una idea en 3D? Cuéntanos qué quieres imprimir y lo hacemos realidad"
+                        class="img-fluid w-100 d-block">
+                </a>
+
+                <a sec:authorize="isAuthenticated()" th:href="@{/conversaciones/personalizada}"
+                    class="d-block rounded-4 overflow-hidden shadow-sm border text-decoration-none banner-idea-link"
+                    aria-label="¿Tienes una idea en 3D? Escríbenos para proponerla">
+                    <img th:src="@{/img/banner-proponer-idea.png}"
+                        alt="¿Tienes una idea en 3D? Cuéntanos qué quieres imprimir y lo hacemos realidad"
+                        class="img-fluid w-100 d-block">
+                </a>
+            </div>
+        </div>
+
+        <!-- Indicadores centrados debajo -->
+        <div class="carousel-indicators position-static mt-2 mb-0 gap-1">
+            <button type="button" data-bs-target="#heroCarrusel" data-bs-slide-to="0" class="active"
+                aria-current="true" aria-label="Estado de la impresora"></button>
+            <button type="button" data-bs-target="#heroCarrusel" data-bs-slide-to="1"
+                aria-label="Proponer una idea"></button>
+        </div>
+    </div>
+</body>
+
+</html>
