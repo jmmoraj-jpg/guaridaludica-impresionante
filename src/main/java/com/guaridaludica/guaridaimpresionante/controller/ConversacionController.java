@@ -207,19 +207,13 @@ public class ConversacionController {
             return;
         }
 
-        List<String> opciones = conv.getProducto().getFilamentosDisponibles().stream()
-                .filter(f -> f != null && f.getNombre() != null && !f.getNombre().isBlank())
-                .map(f -> f.getNombre().trim())
-                .distinct()
-                .toList();
-
-        if (opciones.isEmpty() && filamentoRepository != null) {
-            opciones = filamentoRepository.findAll().stream()
-                    .filter(f -> f != null && f.isActivo() && f.getNombre() != null && !f.getNombre().isBlank())
-                    .map(f -> f.getNombre().trim())
-                    .distinct()
-                    .toList();
-        }
+        List<String> opciones = filamentoRepository != null
+                ? filamentoRepository.findAll().stream()
+                        .filter(f -> f != null && f.isActivo() && f.getNombre() != null && !f.getNombre().isBlank())
+                        .map(f -> f.getNombre().trim())
+                        .distinct()
+                        .toList()
+                : List.of();
 
         model.addAttribute("coloresDisponibles", opciones);
     }
