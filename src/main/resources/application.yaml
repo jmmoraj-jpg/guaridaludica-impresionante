@@ -19,6 +19,7 @@ management:
         include: health
 
 app:
+  dominio: https://guaridaludica-maker.onrender.com/
   banner:
     titulo: "Ideas que toman forma, capa a capa"
     mensaje: "Aquí viven mis creaciones 3D, y el catálogo lo haces tú: crea tu cuenta, elige una pieza o propón tu propia idea para cubrir filamento y mantenimiento."
