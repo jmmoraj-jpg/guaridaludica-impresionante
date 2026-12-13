@@ -2,8 +2,8 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <body>
-    <div th:fragment="carrusel" id="heroCarrusel"
-        class="carousel slide carousel-fade hero-carrusel" data-bs-ride="carousel" data-bs-interval="5000">
+    <div th:fragment="carrusel" id="heroCarrusel" class="carousel slide carousel-fade hero-carrusel"
+        data-bs-ride="carousel" data-bs-interval="5000">
         <div class="carousel-inner">
             <!-- Diapositiva 1: Estado de la impresora (mantiene #tarjetaImpresora intacto para impresora-vivo.js) -->
             <div class="carousel-item active">
@@ -12,18 +12,10 @@
                 </div>
             </div>
 
-            <!-- Diapositiva 2: Banner hacia la sección de inspiración, buscador y enlaces -->
+            <!-- Diapositiva 2: Banner hacia la sección de Banner proponer idea -->
             <div class="carousel-item">
                 <div class="hero-carrusel-slide">
-                    <a sec:authorize="!isAuthenticated()" th:href="@{/#proponer-idea}"
-                        class="d-flex w-100 h-100 rounded-4 overflow-hidden shadow-sm border text-decoration-none banner-idea-link"
-                        aria-label="¿Tienes una idea en 3D? Ir al buscador y enlaces de inspiración">
-                        <img th:src="@{/img/banner-proponer-idea.png}"
-                            alt="¿Tienes una idea en 3D? Cuéntanos qué quieres imprimir y lo hacemos realidad"
-                            class="w-100 h-100 d-block">
-                    </a>
-
-                    <a sec:authorize="isAuthenticated()" th:href="@{/#proponer-idea}"
+                    <a th:href="@{/#proponer-idea}"
                         class="d-flex w-100 h-100 rounded-4 overflow-hidden shadow-sm border text-decoration-none banner-idea-link"
                         aria-label="¿Tienes una idea en 3D? Ir al buscador y enlaces de inspiración">
                         <img th:src="@{/img/banner-proponer-idea.png}"
@@ -36,8 +28,8 @@
 
         <!-- Indicadores centrados debajo -->
         <div class="carousel-indicators position-static mt-2 mb-0 gap-1">
-            <button type="button" data-bs-target="#heroCarrusel" data-bs-slide-to="0" class="active"
-                aria-current="true" aria-label="Estado de la impresora"></button>
+            <button type="button" data-bs-target="#heroCarrusel" data-bs-slide-to="0" class="active" aria-current="true"
+                aria-label="Estado de la impresora"></button>
             <button type="button" data-bs-target="#heroCarrusel" data-bs-slide-to="1"
                 aria-label="Buscar ideas y modelos 3D"></button>
         </div>

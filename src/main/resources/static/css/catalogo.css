@@ -1,5 +1,11 @@
 /* Filtros */
-.filtros { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.8rem 0; }
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+    margin: 1.8rem 0;
+}
+
 .filtro {
     padding: .5rem 1.4rem;
     border-radius: 999px;
@@ -9,11 +15,26 @@
     text-decoration: none;
     font-weight: 500;
 }
-.filtro:hover { border-color: var(--salmon); color: var(--texto); }
-.filtro.activo { background: var(--menta); border-color: var(--menta); color: #0f3d2e; }
+
+.filtro:hover {
+    border-color: var(--salmon);
+    color: var(--texto);
+}
+
+.filtro.activo {
+    background: var(--menta);
+    border-color: var(--menta);
+    color: #0f3d2e;
+}
 
 /* Tarjetas de piezas */
-.pieza-enlace { display: block; height: 100%; color: inherit; text-decoration: none; }
+.pieza-enlace {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
 .pieza {
     background: #fff;
     border: 2px solid var(--borde);
@@ -24,7 +45,12 @@
     flex-direction: column;
     transition: transform .15s, border-color .15s;
 }
-.pieza-enlace:hover .pieza { transform: translateY(-4px); border-color: var(--salmon); }
+
+.pieza-enlace:hover .pieza {
+    transform: translateY(-4px);
+    border-color: var(--salmon);
+}
+
 .pieza-img {
     aspect-ratio: 1 / 1;
     border-radius: 20px;
@@ -34,31 +60,97 @@
     font-size: 3rem;
     overflow: hidden;
 }
-.pieza-img img { width: 100%; height: 100%; object-fit: cover; }
-.pieza h5 { font-size: 1.15rem; margin: .9rem .2rem .3rem; }
-.pieza-desc { color: var(--gris); font-size: .9rem; margin: 0 .2rem .7rem; }
-.pieza .etiqueta { margin: auto .2rem .2rem; align-self: flex-start; }
+
+.pieza-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pieza h5 {
+    font-size: 1.15rem;
+    margin: .9rem .2rem .3rem;
+}
+
+.pieza-desc {
+    color: var(--gris);
+    font-size: .9rem;
+    margin: 0 .2rem .7rem;
+}
+
+.pieza .etiqueta {
+    margin: auto .2rem .2rem;
+    align-self: flex-start;
+}
 
 /* Borde pastel que rota entre las tarjetas */
-.pieza { border-width: 3px; }
-.pieza.borde-0 { border-color: var(--salmon-claro); }
-.pieza.borde-1 { border-color: var(--menta-claro); }
-.pieza.borde-2 { border-color: var(--lila-claro); }
-.pieza.borde-3 { border-color: #fbd9a0; }
+.pieza {
+    border-width: 3px;
+}
 
-.pieza-wrap { position: relative; height: 100%; }
-.fav-flotante { position: absolute; top: 1.2rem; right: 1.2rem; z-index: 2; margin: 0; }
-.enlace-interno { display: block; color: inherit; text-decoration: none; }
+.pieza.borde-0 {
+    border-color: var(--salmon-claro);
+}
+
+.pieza.borde-1 {
+    border-color: var(--menta-claro);
+}
+
+.pieza.borde-2 {
+    border-color: var(--lila-claro);
+}
+
+.pieza.borde-3 {
+    border-color: #fbd9a0;
+}
+
+.pieza-wrap {
+    position: relative;
+    height: 100%;
+}
+
+.fav-flotante {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    z-index: 2;
+    margin: 0;
+}
+
+.enlace-interno {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
 /* Desplegable "Más categorías" */
-button.filtro { font: inherit; cursor: pointer; }
-.filtro-menu { min-width: 260px; border: 2px solid var(--borde); border-radius: 18px; }
-.filtro-menu .form-control { border-radius: 999px; border: 2px solid var(--borde); }
-.filtro-lista { max-height: 260px; overflow-y: auto; }
+button.filtro {
+    font: inherit;
+    cursor: pointer;
+}
+
+.filtro-menu {
+    min-width: 260px;
+    border: 2px solid var(--borde);
+    border-radius: 18px;
+}
+
+.filtro-menu .form-control {
+    border-radius: 999px;
+    border: 2px solid var(--borde);
+}
+
+.filtro-lista {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
         transform: translateY(2px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -87,25 +179,81 @@ button.filtro { font: inherit; cursor: pointer; }
 
 /* Ajustes finos para 2 columnas en móvil */
 @media (max-width: 575.98px) {
-  #catalogo .row.g-4 {
-    --bs-gutter-x: 0.65rem;
-    --bs-gutter-y: 0.75rem;
-  }
+    #catalogo .row.g-4 {
+        --bs-gutter-x: 0.65rem;
+        --bs-gutter-y: 0.75rem;
+    }
 
-  #catalogo .pieza {
-    padding: 0.65rem;
-  }
+    #catalogo .pieza {
+        padding: 0.65rem;
+    }
 
-  #catalogo .pieza h5 {
-    font-size: 0.95rem;
-    line-height: 1.25;
-  }
+    #catalogo .pieza h5 {
+        font-size: 0.95rem;
+        line-height: 1.25;
+    }
 
-  #catalogo .pieza-desc {
-    font-size: 0.8rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+    #catalogo .pieza-desc {
+        font-size: 0.8rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+/* Asegura un pequeño margen superior al saltar al inicio del catálogo */
+#catalogo {
+    scroll-margin-top: 1.25rem;
+}
+
+.btn-subir-catalogo {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.5rem;
+    z-index: 1030;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--borde, #e2d5c1);
+    background: var(--crema-2, #ffefd9);
+    color: var(--texto, #2b2623);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease, background-color .18s ease;
+    cursor: pointer;
+}
+
+/* En pantallas amplias, lo acerca al margen derecho del contenedor del catálogo */
+@media (min-width: 1400px) {
+    .btn-subir-catalogo {
+        right: calc((100vw - 1320px) / 2 + 1rem);
+    }
+}
+
+.btn-subir-catalogo.visible {
+    opacity: 0.9;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.btn-subir-catalogo.visible:hover,
+.btn-subir-catalogo.visible:focus-visible {
+    opacity: 1;
+    background: #fff;
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-subir-catalogo {
+        transition: none;
+    }
 }

@@ -42,7 +42,7 @@
                             <div class="forma forma-triangulo"></div>
                             <div class="forma forma-circulo"></div>
                         </div>
-                         <div th:replace="~{fragments/hero-carrusel :: carrusel}"></div>
+                        <div th:replace="~{fragments/hero-carrusel :: carrusel}"></div>
                     </div>
                 </div>
             </div>
@@ -122,6 +122,11 @@
             th:replace="~{fragments/paginacion :: paginacion(${pagina}, ${totalPaginas}, '/', ${extraPaginacion}, '#catalogo')}">
         </th:block>
         <p th:if="${#lists.isEmpty(productos)}" class="text-secondary">No hay piezas en esta categoría todavía.</p>
+
+        <button type="button" id="btnVolverCatalogo" class="btn-subir-catalogo"
+            aria-label="Volver al inicio del catálogo" title="Volver al inicio del catálogo">
+            ↑
+        </button>
     </main>
 
     <!-- Por qué existe el taller y en qué te puede encajar -->
@@ -291,6 +296,7 @@
     <script th:src="@{/js/inspiracion-3d.js}"></script>
     <script th:src="@{/js/catalogo-filtro-ajax.js}"></script>
     <script th:src="@{/js/hero-carrusel.js}"></script>
+    <script th:src="@{/js/volver-catalogo.js}"></script>
 </body>
 
 </html>
