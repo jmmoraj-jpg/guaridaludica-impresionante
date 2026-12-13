@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,4 +32,24 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     List<Categoria> visiblesConPiezas();
 
     Page<Categoria> findByNombreContainingIgnoreCase(String nombre, Pageable pageable);
+
+    @Query("""
+            select c from Categoria c
+            where c.orden < :orden
+               or (c.orden = :orden and lower(c.nombre) < lower(:nombre))
+            order by c.orden desc, c.nombre desc
+            """)
+    List<Categoria> buscarAnteriorEnOrden(@Param("orden") int orden,
+            @Param("nombre") String nombre,
+            Pageable pageable);
+
+    @Query("""
+            select c from Categoria c
+            where c.orden > :orden
+               or (c.orden = :orden and lower(c.nombre) > lower(:nombre))
+            order by c.orden asc, c.nombre asc
+            """)
+    List<Categoria> buscarSiguienteEnOrden(@Param("orden") int orden,
+            @Param("nombre") String nombre,
+            Pageable pageable);
 }

@@ -1,5 +1,6 @@
 package com.guaridaludica.guaridaimpresionante.controller;
 
+import com.guaridaludica.guaridaimpresionante.model.ImagenProducto;
 import com.guaridaludica.guaridaimpresionante.model.Producto;
 import com.guaridaludica.guaridaimpresionante.repository.FavoritoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
@@ -21,7 +22,8 @@ public class PiezaController {
     private final FavoritoRepository favoritoRepository;
     private final PiezaService piezaService;
 
-    public PiezaController(ProductoRepository productoRepository, FavoritoRepository favoritoRepository, PiezaService piezaService) {
+    public PiezaController(ProductoRepository productoRepository, FavoritoRepository favoritoRepository,
+            PiezaService piezaService) {
         this.productoRepository = productoRepository;
         this.favoritoRepository = favoritoRepository;
         this.piezaService = piezaService;
@@ -34,9 +36,27 @@ public class PiezaController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         boolean esFavorito = principal != null
                 && favoritoRepository.existsByUsuarioEmailIgnoreCaseAndProductoId(principal.getName(), id);
+
         model.addAttribute("pieza", pieza);
         model.addAttribute("esFavorito", esFavorito);
         model.addAttribute("relacionadas", piezaService.buscarRelacionadas(pieza));
+
+        if (pieza.getNombre() != null && !pieza.getNombre().isBlank()) {
+            model.addAttribute("tituloOg", pieza.getNombre().trim() + " · La Guarida Maker");
+        }
+        if (pieza.getDescripcion() != null && !pieza.getDescripcion().isBlank()) {
+            String desc = pieza.getDescripcion().trim();
+            if (desc.length() > 200) {
+                desc = desc.substring(0, 197).trim() + "...";
+            }
+            model.addAttribute("descripcionOg", desc);
+        }
+
+        ImagenProducto portada = pieza.getImagenPortada();
+        if (portada != null && portada.getUrl() != null && !portada.getUrl().isBlank()) {
+            model.addAttribute("imagenOg", portada.getUrlGrande());
+        }
+
         return "pieza";
     }
 }

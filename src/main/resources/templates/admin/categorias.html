@@ -22,7 +22,8 @@
                             <div class="col-md-6">
                                 <label for="nombre">Nombre</label>
                                 <input type="text" id="nombre" th:field="*{nombre}" class="form-control">
-                                <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                                <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">
+                                </div>
                             </div>
                             <div class="col-md-3">
                                 <label for="orden">Orden (opcional)</label>
@@ -46,18 +47,37 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Orden</th>
+                                <th class="text-center">Orden</th>
                                 <th>Categoría</th>
                                 <th>Estado</th>
                                 <th class="text-end">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr th:each="c : ${categorias}">
-                                <td class="fw-semibold" th:text="${c.orden}">1</td>
+                        <tbody th:attr="data-pagina=${pagina}, data-total-paginas=${totalPaginas}">
+                            <tr th:each="c, st : ${categorias}" th:id="'cat-' + ${c.id}">
+                                <td class="text-center text-nowrap">
+                                    <div class="d-inline-flex align-items-center gap-1" th:if="${q == null}">
+                                        <form th:action="@{/admin/categorias/{id}/subir(id=${c.id})}" method="post"
+                                            class="d-inline m-0">
+                                            <input type="hidden" name="pagina" th:value="${pagina}">
+                                            <button type="submit" class="btn btn-sm btn-pill btn-borde px-2"
+                                                th:disabled="${st.first and pagina == 1}"
+                                                title="Subir en el orden">↑</button>
+                                        </form>
+                                        <form th:action="@{/admin/categorias/{id}/bajar(id=${c.id})}" method="post"
+                                            class="d-inline m-0">
+                                            <input type="hidden" name="pagina" th:value="${pagina}">
+                                            <button type="submit" class="btn btn-sm btn-pill btn-borde px-2"
+                                                th:disabled="${st.last and (totalPaginas == null or pagina == totalPaginas)}"
+                                                title="Bajar en el orden">↓</button>
+                                        </form>
+                                    </div>
+                                    <small class="text-muted" th:if="${q != null}">Limpia el filtro</small>
+                                </td>
                                 <td>
                                     <div class="fw-semibold" th:text="${c.nombre}">Nombre</div>
-                                    <div class="text-secondary small" th:text="${'/?categoria=' + c.slug}">/?categoria=figuras</div>
+                                    <div class="text-secondary small" th:text="${'/?categoria=' + c.slug}">
+                                        /?categoria=figuras</div>
                                 </td>
                                 <td>
                                     <span class="etiqueta mat-petg" th:if="${c.visible}">Visible</span>
@@ -80,7 +100,8 @@
                             </tr>
                         </tbody>
                     </table>
-                    <p th:if="${#lists.isEmpty(categorias)}" class="text-secondary p-3 mb-0">Todavía no hay categorías.</p>
+                    <p th:if="${#lists.isEmpty(categorias)}" class="text-secondary p-3 mb-0">Todavía no hay categorías.
+                    </p>
                 </div>
                 <p class="text-secondary small mt-2" th:text="${total} + ' categorías'">0 categorías</p>
                 <th:block
@@ -91,6 +112,7 @@
     </div>
 
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+    <script th:src="@{/js/admin-categorias-orden.js}"></script>
 </body>
 
 </html>

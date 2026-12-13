@@ -7,6 +7,8 @@ import com.guaridaludica.guaridaimpresionante.util.Paginas;
 
 import jakarta.validation.Valid;
 
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
 @Controller
 @RequestMapping("/admin/categorias")
@@ -99,5 +102,38 @@ public class AdminCategoriaController {
         categoriaService.borrar(id);
         redirect.addFlashAttribute("mensaje", "Categoría borrada");
         return "redirect:/admin/categorias";
+    }
+
+    @PostMapping("/{id}/subir")
+    public String subir(@PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pagina,
+            @RequestParam(required = false) String q,
+            RedirectAttributes redirect) {
+        if (categoriaService.moverOrden(id, true)) {
+            redirect.addFlashAttribute("mensaje", "Orden actualizado");
+        }
+        return redirigirListado(id, pagina, q);
+    }
+
+    @PostMapping("/{id}/bajar")
+    public String bajar(@PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pagina,
+            @RequestParam(required = false) String q,
+            RedirectAttributes redirect) {
+        if (categoriaService.moverOrden(id, false)) {
+            redirect.addFlashAttribute("mensaje", "Orden actualizado");
+        }
+        return redirigirListado(id, pagina, q);
+    }
+
+    private String redirigirListado(Long id, int pagina, String q) {
+        int paginaSegura = Math.max(1, pagina);
+        StringBuilder url = new StringBuilder("redirect:/admin/categorias?pagina=").append(paginaSegura);
+        if (q != null && !q.isBlank()) {
+            String qCodificada = UriUtils.encodeQueryParam(q.trim(), StandardCharsets.UTF_8);
+            url.append("&q=").append(qCodificada);
+        }
+        url.append("#cat-").append(id);
+        return url.toString();
     }
 }
