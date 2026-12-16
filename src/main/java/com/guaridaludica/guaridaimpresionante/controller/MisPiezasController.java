@@ -3,6 +3,7 @@ package com.guaridaludica.guaridaimpresionante.controller;
 import com.guaridaludica.guaridaimpresionante.model.Conversacion;
 import com.guaridaludica.guaridaimpresionante.model.EstadoConversacion;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
+import com.guaridaludica.guaridaimpresionante.service.ValoracionService;
 import com.guaridaludica.guaridaimpresionante.util.Paginas;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -25,9 +26,11 @@ public class MisPiezasController {
     private static final int POR_PAGINA = 6;
 
     private final ConversacionRepository conversacionRepository;
+    private final ValoracionService valoracionService;
 
-    public MisPiezasController(ConversacionRepository conversacionRepository) {
+    public MisPiezasController(ConversacionRepository conversacionRepository, ValoracionService valoracionService) {
         this.conversacionRepository = conversacionRepository;
+        this.valoracionService = valoracionService;
     }
 
     @GetMapping("/mis-piezas")
@@ -77,6 +80,10 @@ public class MisPiezasController {
                 ? ""
                 : "&filtro=" + URLEncoder.encode(filtroNormalizado, StandardCharsets.UTF_8);
 
+        List<Long> idsEntregadas = paginaEntregadas.stream()
+                .map(Conversacion::getId)
+                .toList();
+
         model.addAttribute("filtroActual", filtroNormalizado);
         model.addAttribute("extraFiltro", extraFiltro);
         model.addAttribute("totalEnCurso", enCurso.size());
@@ -84,6 +91,7 @@ public class MisPiezasController {
         model.addAttribute("piezasEnCurso", paginaEnCurso);
         model.addAttribute("piezasEntregadas", paginaEntregadas);
         model.addAttribute("sinPiezasTotales", enCurso.isEmpty() && entregadas.isEmpty());
+        model.addAttribute("valoracionesPorConv", valoracionService.mapaPorConversaciones(idsEntregadas));
         Paginas.atributos(model, page);
 
         return "mis-piezas";

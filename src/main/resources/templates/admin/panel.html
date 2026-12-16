@@ -78,6 +78,19 @@
                             <div class="admin-card-titulo">Usuarios</div>
                             <p class="admin-card-desc">Revisa cuentas registradas y permisos de acceso.</p>
                         </a>
+
+                        <a th:href="@{/admin/valoraciones}" class="admin-card acento-amarillo"
+                            sec:authorize="hasRole('ADMIN')">
+                            <div class="admin-card-top">
+                                <span class="admin-card-icono">⭐</span>
+                                <span class="aviso-nuevo"
+                                    th:if="${valoracionesPendientes != null and valoracionesPendientes > 0}"
+                                    th:text="${valoracionesPendientes}">1</span>
+                            </div>
+                            <div class="admin-card-titulo">Valoraciones</div>
+                            <p class="admin-card-desc">Revisa reseñas de piezas entregadas: aprueba, oculta o elimina.
+                            </p>
+                        </a>
                     </div>
                 </th:block>
             </main>

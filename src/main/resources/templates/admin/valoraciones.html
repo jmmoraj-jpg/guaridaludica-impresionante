@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Moderación de valoraciones')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="container py-4">
+        <div class="admin-shell">
+            <aside th:replace="~{fragments/admin-layout :: sidebar('valoraciones')}"></aside>
+
+            <main class="admin-contenido">
+                <div class="admin-cabecera-pagina">
+                    <div>
+                        <h2 class="mb-1">Valoraciones</h2>
+                        <p class="text-secondary mb-0">Abre cada reseña para leerla completa y decidir si aprobar, ocultar o eliminar.</p>
+                    </div>
+                </div>
+
+                <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+
+                <div class="filtros mb-3">
+                    <a th:href="@{/admin/valoraciones(estado='todas')}"
+                       class="filtro" th:classappend="${estadoFiltro == 'todas'} ? 'activo'">Todas</a>
+                    <a th:href="@{/admin/valoraciones(estado='PENDIENTE')}"
+                       class="filtro" th:classappend="${estadoFiltro == 'PENDIENTE'} ? 'activo'">
+                        Pendientes
+                        <span class="aviso-valoracion" th:if="${pendientesCount > 0}" th:text="${pendientesCount}">0</span>
+                    </a>
+                    <a th:href="@{/admin/valoraciones(estado='APROBADA')}"
+                       class="filtro" th:classappend="${estadoFiltro == 'APROBADA'} ? 'activo'">Aprobadas</a>
+                    <a th:href="@{/admin/valoraciones(estado='OCULTA')}"
+                       class="filtro" th:classappend="${estadoFiltro == 'OCULTA'} ? 'activo'">Ocultas</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(valoraciones)}" class="bg-white border rounded-4 p-4 text-center text-secondary">
+                    No hay valoraciones para este filtro.
+                </div>
+
+                <div th:if="${!#lists.isEmpty(valoraciones)}" class="tabla-admin">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Pieza</th>
+                                <th>Usuario</th>
+                                <th>Puntuación</th>
+                                <th>Estado</th>
+                                <th class="text-end">Reseña</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="v : ${valoraciones}">
+                                <td>
+                                    <span class="nuevo-punto" th:if="${v.noLeidaAdmin}" title="Nueva o actualizada"></span>
+                                    <strong th:text="${v.producto.nombre}">Pieza</strong>
+                                </td>
+                                <td th:text="${v.usuario.nombre}">Usuario</td>
+                                <td class="text-nowrap" th:text="${v.puntuacion + ' / 5'}">4 / 5</td>
+                                <td>
+                                    <span class="etiqueta" th:text="${v.estado.etiqueta}">Estado</span>
+                                </td>
+                                <td class="text-end">
+                                    <button type="button"
+                                            class="btn btn-sm btn-pill btn-borde btn-abrir-valoracion text-nowrap"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalValoracion"
+                                            th:attr="data-id=${v.id},
+                                                     data-pieza=${v.producto.nombre},
+                                                     data-usuario=${v.usuario.nombre},
+                                                     data-puntuacion=${v.puntuacion},
+                                                     data-estado=${v.estado.name()},
+                                                     data-estado-etiqueta=${v.estado.etiqueta},
+                                                     data-comentario=${v.comentario != null ? v.comentario : ''}">
+                                        Leer / Moderar
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <th:block th:replace="~{fragments/paginacion :: paginacion(${pagina}, ${totalPaginas}, '/admin/valoraciones', ${extraPaginacion}, '')}">
+                </th:block>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal de lectura y moderación -->
+    <div class="modal fade" id="modalValoracion" tabindex="-1" aria-labelledby="modalValoracionLabel" aria-hidden="true"
+         th:attr="data-estado-filtro=${estadoFiltro},data-pagina=${pagina}">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title mb-0" id="modalValoracionLabel">Detalle de valoración</h5>
+                        <small class="text-secondary" id="modalValPieza">Pieza</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex flex-wrap gap-3 mb-3 small text-secondary">
+                        <div><strong>Usuario:</strong> <span id="modalValUsuario">Usuario</span></div>
+                        <div><strong>Puntuación:</strong> <span id="modalValPuntuacion">5 / 5</span></div>
+                        <div><strong>Estado:</strong> <span class="etiqueta" id="modalValEstado">Estado</span></div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border"
+                         style="white-space: pre-wrap; word-break: break-word; max-height: 45vh; overflow-y: auto;"
+                         id="modalValComentario">
+                        Comentario completo
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between flex-wrap gap-2">
+                    <form id="formModalBorrar" method="post" class="m-0"
+                          onsubmit="return confirm('¿Eliminar esta valoración definitivamente?');">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="btn btn-sm btn-pill btn-borde text-danger border-danger-subtle">
+                            Borrar
+                        </button>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <form id="formModalOcultar" method="post" class="m-0">
+                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="btn btn-sm btn-pill btn-borde">Ocultar</button>
+                        </form>
+                        <form id="formModalAprobar" method="post" class="m-0">
+                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="btn btn-sm btn-pill btn-menta">Aprobar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+    <script th:src="@{/js/admin-valoraciones.js}" defer></script>
+</body>
+
+</html>

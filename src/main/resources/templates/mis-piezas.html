@@ -159,10 +159,28 @@
                                 Fecha
                             </div>
 
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
                                 <a th:href="@{/conversaciones/{id}(id=${c.id})}" class="btn btn-sm btn-pill btn-borde">
                                     Ver conversación
                                 </a>
+
+                                <th:block th:if="${c.producto != null}"
+                                    th:with="val=${valoracionesPorConv != null ? valoracionesPorConv[c.id] : null}">
+                                    <a th:if="${val == null}" th:href="@{/valoraciones/conversacion/{id}(id=${c.id})}"
+                                        class="btn btn-sm btn-pill btn-menta">
+                                        ⭐ Valorar pieza
+                                    </a>
+                                    <a th:if="${val != null and val.puedeEditarUsuario()}"
+                                        th:href="@{/valoraciones/conversacion/{id}(id=${c.id})}"
+                                        class="btn btn-sm btn-pill btn-borde">
+                                        ✏️ Editar valoración
+                                    </a>
+                                    <span th:if="${val != null and !val.puedeEditarUsuario()}"
+                                        class="etiqueta estado-entregada"
+                                        th:text="${'Valoración ' + #strings.toLowerCase(val.estado.etiqueta)}">
+                                        Valoración moderada
+                                    </span>
+                                </th:block>
                             </div>
                         </div>
                     </article>

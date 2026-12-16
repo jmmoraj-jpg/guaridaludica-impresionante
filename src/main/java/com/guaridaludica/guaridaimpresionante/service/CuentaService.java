@@ -7,6 +7,8 @@ import com.guaridaludica.guaridaimpresionante.model.Usuario;
 import com.guaridaludica.guaridaimpresionante.repository.ConversacionRepository;
 import com.guaridaludica.guaridaimpresionante.repository.FavoritoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.UsuarioRepository;
+import com.guaridaludica.guaridaimpresionante.repository.ValoracionRepository;
+
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,17 +31,20 @@ public class CuentaService {
     private final ConversacionRepository conversacionRepository;
     private final PasswordEncoder passwordEncoder;
     private final CloudinaryService cloudinaryService;
+    private final ValoracionRepository valoracionRepository;
 
     public CuentaService(UsuarioRepository usuarioRepository,
             FavoritoRepository favoritoRepository,
             ConversacionRepository conversacionRepository,
             PasswordEncoder passwordEncoder,
-            CloudinaryService cloudinaryService) {
+            CloudinaryService cloudinaryService,
+            ValoracionRepository valoracionRepository) {
         this.usuarioRepository = usuarioRepository;
         this.favoritoRepository = favoritoRepository;
         this.conversacionRepository = conversacionRepository;
         this.passwordEncoder = passwordEncoder;
         this.cloudinaryService = cloudinaryService;
+        this.valoracionRepository = valoracionRepository;
     }
 
     @Transactional
@@ -64,6 +69,7 @@ public class CuentaService {
         String avatarPublicId = usuario.getAvatarPublicId();
 
         favoritoRepository.deleteByUsuarioId(usuario.getId());
+        valoracionRepository.deleteByUsuarioId(usuario.getId());
 
         // Los mensajes se borran solos por el cascade de Conversacion
         List<Conversacion> conversaciones = conversacionRepository.findByUsuarioId(usuario.getId());

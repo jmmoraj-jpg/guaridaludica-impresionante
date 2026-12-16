@@ -69,10 +69,15 @@
                         </li>
 
                         <!-- Solo administración -->
+                        <!-- Solo administración -->
                         <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')"
-                            th:with="n=${@avisos.deEquipo()}">
-                            <a class="nav-link" th:href="@{/admin}">Panel
-                                <span class="aviso-nuevo" th:if="${n > 0}" th:text="${n}">1</span>
+                            th:with="n=${@avisos.deEquipo()}, v=${@avisos.valoracionesPendientes()}">
+                            <a class="nav-link d-inline-flex align-items-center gap-1" th:href="@{/admin}">
+                                <span>Panel</span>
+                                <span class="aviso-nuevo" th:if="${n > 0}" th:text="${n}"
+                                    title="Mensajes sin leer">1</span>
+                                <span class="aviso-valoracion" th:if="${v > 0}" th:text="${v}"
+                                    title="Valoraciones pendientes">1</span>
                             </a>
                         </li>
 

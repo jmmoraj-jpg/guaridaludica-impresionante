@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Valorar pieza')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-4">
+        <a class="volver" th:href="@{/mis-piezas(filtro='entregadas')}">← Volver a Mis piezas</a>
+
+        <div class="row justify-content-center mt-3">
+            <div class="col-lg-7">
+                <div class="bg-white border rounded-4 p-4 shadow-sm" style="border-color: var(--borde) !important;">
+                    <h2 class="h4 mb-1">Valorar pieza recibida</h2>
+                    <p class="text-secondary mb-3" th:text="${producto.nombre}">Nombre de la pieza</p>
+
+                    <div th:if="${yaModerada}" class="alert alert-info rounded-3">
+                        Esta valoración ya fue moderada por el equipo
+                        (<strong th:text="${valoracion.estado.etiqueta}">Estado</strong>) y ya no se puede editar.
+                    </div>
+
+                    <form th:unless="${yaModerada}"
+                          th:action="@{/valoraciones/conversacion/{id}(id=${conversacion.id})}"
+                          method="post">
+                        <div class="mb-3">
+                            <label for="puntuacion" class="form-label fw-semibold">Puntuación (1 a 5)</label>
+                            <select id="puntuacion" name="puntuacion" class="form-select" required>
+                                <option value="5" th:selected="${valoracion.puntuacion == 5}">★★★★★ — 5 / 5</option>
+                                <option value="4" th:selected="${valoracion.puntuacion == 4}">★★★★☆ — 4 / 5</option>
+                                <option value="3" th:selected="${valoracion.puntuacion == 3}">★★★☆☆ — 3 / 5</option>
+                                <option value="2" th:selected="${valoracion.puntuacion == 2}">★★☆☆☆ — 2 / 5</option>
+                                <option value="1" th:selected="${valoracion.puntuacion == 1}">★☆☆☆☆ — 1 / 5</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="comentario" class="form-label fw-semibold">Comentario (opcional)</label>
+                            <textarea id="comentario" name="comentario" rows="4" maxlength="1000"
+                                      class="form-control"
+                                      placeholder="Cuéntanos qué tal te ha parecido la pieza, los colores o el acabado…"
+                                      th:text="${valoracion.comentario}"></textarea>
+                            <div class="form-text">
+                                Podrás editarla mientras esté pendiente de revisión; una vez moderada quedará fijada.
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-pill btn-menta"
+                                    th:text="${valoracion.id != null} ? 'Guardar cambios' : 'Enviar valoración'">
+                                Enviar valoración
+                            </button>
+                            <a th:href="@{/mis-piezas(filtro='entregadas')}" class="btn btn-pill btn-borde">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+
+</html>

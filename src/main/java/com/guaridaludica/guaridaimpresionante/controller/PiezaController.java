@@ -5,6 +5,7 @@ import com.guaridaludica.guaridaimpresionante.model.Producto;
 import com.guaridaludica.guaridaimpresionante.repository.FavoritoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import com.guaridaludica.guaridaimpresionante.service.PiezaService;
+import com.guaridaludica.guaridaimpresionante.service.ValoracionService;
 
 import java.security.Principal;
 
@@ -21,12 +22,14 @@ public class PiezaController {
     private final ProductoRepository productoRepository;
     private final FavoritoRepository favoritoRepository;
     private final PiezaService piezaService;
+    private final ValoracionService valoracionService;
 
     public PiezaController(ProductoRepository productoRepository, FavoritoRepository favoritoRepository,
-            PiezaService piezaService) {
+            PiezaService piezaService, ValoracionService valoracionService) {
         this.productoRepository = productoRepository;
         this.favoritoRepository = favoritoRepository;
         this.piezaService = piezaService;
+        this.valoracionService = valoracionService;
     }
 
     @GetMapping("/pieza/{id}")
@@ -40,6 +43,7 @@ public class PiezaController {
         model.addAttribute("pieza", pieza);
         model.addAttribute("esFavorito", esFavorito);
         model.addAttribute("relacionadas", piezaService.buscarRelacionadas(pieza));
+        model.addAttribute("valoracionesAprobadas", valoracionService.aprobadasDeProducto(id));
 
         if (pieza.getNombre() != null && !pieza.getNombre().isBlank()) {
             model.addAttribute("tituloOg", pieza.getNombre().trim() + " · La Guarida Maker");

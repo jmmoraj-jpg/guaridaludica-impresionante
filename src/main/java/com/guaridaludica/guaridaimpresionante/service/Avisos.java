@@ -7,9 +7,11 @@ import org.springframework.stereotype.Component;
 public class Avisos {
 
     private final ConversacionRepository conversacionRepository;
+    private final ValoracionService valoracionService;
 
-    public Avisos(ConversacionRepository conversacionRepository) {
+    public Avisos(ConversacionRepository conversacionRepository, ValoracionService valoracionService) {
         this.conversacionRepository = conversacionRepository;
+        this.valoracionService = valoracionService;
     }
 
     // Conversaciones donde la guarida ha escrito y el usuario aún no lo ha abierto
@@ -20,5 +22,9 @@ public class Avisos {
     // Conversaciones donde un usuario ha escrito y el equipo aún no lo ha abierto
     public long deEquipo() {
         return conversacionRepository.countBySinLeerGuaridaTrue();
+    }
+
+    public long valoracionesPendientes() {
+        return valoracionService.contarPendientesAdmin(); // o contarNoLeidasAdmin()
     }
 }

@@ -4,7 +4,7 @@
 <body>
 
     <aside th:fragment="sidebar(seccionActiva)" class="admin-sidebar" aria-label="Navegación de administración"
-        th:with="pendientes=${@avisos.deEquipo()}">
+        th:with="pendientes=${@avisos.deEquipo()}, valoracionesPendientes=${@avisos.valoracionesPendientes()}">
 
         <div class="admin-sidebar-cabecera">
             <span class="admin-sidebar-titulo">Administración</span>
@@ -80,6 +80,14 @@
                         <a th:href="@{/admin/usuarios}"
                             th:classappend="${seccionActiva == 'usuarios'} ? 'activo'">
                             <span>👥 Usuarios</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/admin/valoraciones}"
+                            th:classappend="${seccionActiva == 'valoraciones'} ? 'activo'">
+                            <span>⭐ Valoraciones</span>
+                            <span class="aviso-valoracion" th:if="${valoracionesPendientes > 0}"
+                                th:text="${valoracionesPendientes}">1</span>
                         </a>
                     </li>
                 </ul>
