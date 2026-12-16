@@ -132,6 +132,45 @@
             </div>
         </div>
 
+        <!-- Valoraciones de la comunidad -->
+        <section class="mt-5" id="valoraciones-comunidad"
+            th:if="${valoracionesAprobadas != null and !#lists.isEmpty(valoracionesAprobadas)}">
+            <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                <h3 class="h4 mb-0 titulo-marcador marcador-lila">Valoraciones de la comunidad</h3>
+                <span class="small text-secondary"
+                    th:text="${#lists.size(valoracionesAprobadas) == 1 ? '1 reseña aprobada' : #lists.size(valoracionesAprobadas) + ' reseñas aprobadas'}">
+                    1 reseña aprobada
+                </span>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                <article class="bg-white border rounded-4 p-4" th:each="v : ${valoracionesAprobadas}">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <strong class="fs-6" th:text="${v.usuario.nombre}">Alicia</strong>
+                        <span class="fw-semibold" th:attr="aria-label=${v.puntuacion + ' de 5 estrellas'}"
+                            th:text="${#strings.repeat('★', v.puntuacion) + #strings.repeat('☆', 5 - v.puntuacion)}">
+                            ★★★★★
+                        </span>
+                    </div>
+
+                    <p class="mb-2 text-body" style="white-space: pre-line; word-break: break-word;"
+                        th:if="${v.comentario != null and !#strings.isEmpty(#strings.trim(v.comentario))}"
+                        th:text="${v.comentario}">
+                        Todo perfecto!
+                    </p>
+                    <p class="mb-2 text-secondary fst-italic"
+                        th:if="${v.comentario == null or #strings.isEmpty(#strings.trim(v.comentario))}">
+                        Sin comentario escrito.
+                    </p>
+
+                    <div class="small text-secondary" th:if="${v.fechaCreacion != null}"
+                        th:text="${#temporals.format(v.fechaCreacion, 'dd/MM/yyyy')}">
+                        16/12/2026
+                    </div>
+                </article>
+            </div>
+        </section>
+
         <section class="mt-5 pt-4 border-top" th:if="${relacionadas != null and !#lists.isEmpty(relacionadas)}">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h5 class="mb-0 titulo-marcador marcador-menta">También te puede gustar</h5>
@@ -149,30 +188,6 @@
                             <h6 class="mb-0 text-truncate" th:text="${rel.nombre}">Nombre de pieza</h6>
                         </article>
                     </a>
-                </div>
-            </div>
-        </section>
-
-        <section class="mt-5 pt-4 border-top">
-            <h4 class="titulo-marcador marcador-menta mb-3">Valoraciones de la comunidad</h4>
-
-            <div th:if="${#lists.isEmpty(valoracionesAprobadas)}" class="text-secondary">
-                Aún no hay valoraciones publicadas para esta pieza.
-            </div>
-
-            <div th:if="${!#lists.isEmpty(valoracionesAprobadas)}" class="row g-3">
-                <div class="col-md-6" th:each="v : ${valoracionesAprobadas}">
-                    <article class="bg-white border rounded-4 p-3 h-100" style="border-color: var(--borde) !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <strong th:text="${v.usuario.nombre}">Usuario</strong>
-                            <span class="fw-semibold"
-                                th:text="${'★'.repeat(v.puntuacion) + '☆'.repeat(5 - v.puntuacion)}">★★★★★</span>
-                        </div>
-                        <p class="mb-2 text-secondary" th:if="${v.comentario != null}" th:text="${v.comentario}">
-                            Comentario</p>
-                        <div class="small text-muted" th:text="${#temporals.format(v.fechaCreacion, 'dd/MM/yyyy')}">
-                            Fecha</div>
-                    </article>
                 </div>
             </div>
         </section>
