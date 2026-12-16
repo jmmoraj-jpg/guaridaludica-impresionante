@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Mis piezas')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-4 mis-piezas-lienzo">
+        <!-- Figuras geométricas de colores -->
+        <span class="deco deco-cuadro" aria-hidden="true"></span>
+        <span class="deco deco-circulo" aria-hidden="true"></span>
+        <span class="deco deco-triangulo" aria-hidden="true"></span>
+        <span class="deco deco-circulo-2" aria-hidden="true"></span>
+        <span class="deco deco-cuadro-2" aria-hidden="true"></span>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h2 class="titulo-marcador marcador-menta mb-1">Mis piezas</h2>
+                <p class="text-secondary mb-0">Revisa lo que tienes en marcha y recuerda las piezas que ya llegaron a
+                    tus manos.</p>
+            </div>
+            <a th:href="@{/#catalogo}" class="btn btn-pill btn-borde">Ver catálogo</a>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div th:if="${!sinPiezasTotales}" class="barra-filtros-piezas mb-4" role="group" aria-label="Filtrar piezas">
+            <a th:href="@{/mis-piezas(filtro='todas')}" class="filtro-pieza-btn"
+                th:classappend="${filtroActual == 'todas'} ? 'activo'">
+                <span>Todas</span>
+                <span class="filtro-contador" th:text="${totalEnCurso + totalEntregadas}">0</span>
+            </a>
+
+            <a th:href="@{/mis-piezas(filtro='en-curso')}" class="filtro-pieza-btn"
+                th:classappend="${filtroActual == 'en-curso'} ? 'activo'">
+                <span class="filtro-punto punto-menta" aria-hidden="true"></span>
+                <span>En curso</span>
+                <span class="filtro-contador" th:text="${totalEnCurso}">0</span>
+            </a>
+
+            <a th:href="@{/mis-piezas(filtro='entregadas')}" class="filtro-pieza-btn"
+                th:classappend="${filtroActual == 'entregadas'} ? 'activo'">
+                <span class="filtro-punto punto-lila" aria-hidden="true"></span>
+                <span>Entregadas</span>
+                <span class="filtro-contador" th:text="${totalEntregadas}">0</span>
+            </a>
+        </div>
+
+        <!-- Estado vacío cuando aún no hay piezas ni historial -->
+        <div th:if="${sinPiezasTotales}" class="estado-vacio-ludico text-center py-5 px-3">
+            <div class="figuras-vacio mb-3" aria-hidden="true">
+                <span class="ficha-color ficha-salmon"></span>
+                <span class="ficha-color ficha-menta"></span>
+                <span class="ficha-color ficha-lila"></span>
+                <span class="ficha-color ficha-amarillo"></span>
+            </div>
+            <h4 class="mb-2">Aún no tienes piezas solicitadas ni en tu historial</h4>
+            <p class="text-secondary mx-auto mb-4" style="max-width: 34rem;">
+                Cuando pidas una pieza o propongas una idea en el chat, aquí verás su estado en curso y, más adelante,
+                el recuerdo de lo ya entregado.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a th:href="@{/#catalogo}" class="btn btn-pill btn-menta">Explorar piezas</a>
+                <a th:href="@{/conversaciones/personalizada}" class="btn btn-pill btn-borde">Proponer idea a medida</a>
+            </div>
+        </div>
+
+        <!-- Aviso si el filtro activo no tiene elementos en esta vista -->
+        <div th:if="${!sinPiezasTotales and #lists.isEmpty(piezasEnCurso) and #lists.isEmpty(piezasEntregadas)}"
+            class="estado-vacio-ludico text-center py-4 px-3 mb-4">
+            <p class="text-secondary mb-3">No hay piezas para este filtro en este momento.</p>
+            <a th:href="@{/mis-piezas(filtro='todas')}" class="btn btn-sm btn-pill btn-borde">Ver todas</a>
+        </div>
+
+        <!-- Bloque 1: En curso -->
+        <section th:if="${!#lists.isEmpty(piezasEnCurso)}" class="mb-5">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="punto-seccion punto-menta" aria-hidden="true"></span>
+                <h3 class="h4 mb-0">En curso</h3>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="col" th:each="c, iter : ${piezasEnCurso}">
+                    <article class="tarjeta-pieza-cliente" th:classappend="${'borde-' + (iter.index % 4)}">
+                        <div class="miniatura-pieza-cliente" th:classappend="${'tono-' + (iter.index % 4)}">
+                            <img th:if="${c.producto != null and c.producto.imagenUrl != null}"
+                                th:src="${c.producto.imagenUrl}" th:alt="${c.producto.nombre}">
+                            <img th:if="${c.producto == null and c.imagen1 != null}" th:src="${c.imagen1}"
+                                alt="Encargo personalizado">
+                            <span
+                                th:if="${(c.producto == null or c.producto.imagenUrl == null) and (c.producto != null or c.imagen1 == null)}"
+                                th:text="${c.producto != null ? '🧊' : '💡'}">🧊</span>
+                        </div>
+
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                <h5 class="mb-0 text-truncate"
+                                    th:text="${c.producto != null ? c.producto.nombre : 'Encargo personalizado'}">
+                                    Nombre pieza
+                                </h5>
+                                <span class="etiqueta" th:text="${c.estado.etiqueta}"
+                                    th:classappend="${'estado-' + #strings.toLowerCase(c.estado.name())}">
+                                    Estado
+                                </span>
+                            </div>
+
+                            <div class="small text-secondary mb-2"
+                                th:text="${'Última actividad: ' + #temporals.format(c.ultimaActividad, 'dd/MM/yyyy HH:mm')}">
+                                Fecha
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a th:href="@{/conversaciones/{id}(id=${c.id})}" class="btn btn-sm btn-pill btn-menta">
+                                    Abrir conversación
+                                </a>
+                                <a th:if="${c.producto != null}" th:href="@{/pieza/{id}(id=${c.producto.id})}"
+                                    class="btn btn-sm btn-pill btn-borde">
+                                    Ver pieza
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bloque 2: Historial de entregadas -->
+        <section th:if="${!#lists.isEmpty(piezasEntregadas)}">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="punto-seccion punto-lila" aria-hidden="true"></span>
+                <h3 class="h4 mb-0">Entregadas</h3>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="col" th:each="c, iter : ${piezasEntregadas}">
+                    <article class="tarjeta-pieza-cliente tarjeta-entregada"
+                        th:classappend="${'borde-' + (iter.index % 4)}">
+                        <div class="miniatura-pieza-cliente" th:classappend="${'tono-' + (iter.index % 4)}">
+                            <img th:if="${c.producto != null and c.producto.imagenUrl != null}"
+                                th:src="${c.producto.imagenUrl}" th:alt="${c.producto.nombre}">
+                            <img th:if="${c.producto == null and c.imagen1 != null}" th:src="${c.imagen1}"
+                                alt="Encargo personalizado">
+                            <span
+                                th:if="${(c.producto == null or c.producto.imagenUrl == null) and (c.producto != null or c.imagen1 == null)}"
+                                th:text="${c.producto != null ? '🧊' : '💡'}">🧊</span>
+                        </div>
+
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                <h5 class="mb-0 text-truncate"
+                                    th:text="${c.producto != null ? c.producto.nombre : 'Encargo personalizado'}">
+                                    Nombre pieza
+                                </h5>
+                                <span class="etiqueta estado-entregada">Entregada</span>
+                            </div>
+
+                            <div class="small text-secondary mb-2"
+                                th:text="${'Entregada / última actividad: ' + #temporals.format(c.ultimaActividad, 'dd/MM/yyyy HH:mm')}">
+                                Fecha
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a th:href="@{/conversaciones/{id}(id=${c.id})}" class="btn btn-sm btn-pill btn-borde">
+                                    Ver conversación
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Paginación -->
+        <th:block th:if="${!sinPiezasTotales}"
+            th:replace="~{fragments/paginacion :: paginacion(${pagina}, ${totalPaginas}, '/mis-piezas', ${extraFiltro}, '')}">
+        </th:block>
+    </main>
+
+    <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+
+</html>

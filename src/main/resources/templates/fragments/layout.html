@@ -11,11 +11,10 @@
     <meta property="og:site_name" content="La Guarida Maker">
     <meta property="og:type" content="website">
     <meta property="og:title"
-          th:content="${tituloOg != null ? tituloOg : (!#strings.isEmpty(appBannerTitulo) ? appBannerTitulo : (titulo != null ? titulo + ' · La Guarida Maker' : 'La Guarida Maker'))}">
+        th:content="${tituloOg != null ? tituloOg : (!#strings.isEmpty(appBannerTitulo) ? appBannerTitulo : (titulo != null ? titulo + ' · La Guarida Maker' : 'La Guarida Maker'))}">
     <meta property="og:description"
-          th:content="${descripcionOg != null ? descripcionOg : (!#strings.isEmpty(appBannerMensaje) ? appBannerMensaje : '')}">
-    <meta property="og:image"
-          th:content="${imagenOg != null ? imagenOg : dominioBase + '/img/logo-share.png'}">
+        th:content="${descripcionOg != null ? descripcionOg : (!#strings.isEmpty(appBannerMensaje) ? appBannerMensaje : '')}">
+    <meta property="og:image" th:content="${imagenOg != null ? imagenOg : dominioBase + '/img/logo-share.png'}">
     <meta property="og:image:alt" content="La Guarida Maker">
 
     <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}">
@@ -59,6 +58,9 @@
                     <th:block sec:authorize="isAuthenticated()">
                         <li sec:authorize="!hasAnyRole('ADMIN','ENCARGADO')" class="nav-item"><a class="nav-link"
                                 th:href="@{/favoritos}">♥ Favoritos</a></li>
+                        <li sec:authorize="!hasAnyRole('ADMIN','ENCARGADO')" class="nav-item">
+                            <a class="nav-link" th:href="@{/mis-piezas}">🧩 Mis piezas</a>
+                        </li>
                         <li sec:authorize="!hasAnyRole('ADMIN','ENCARGADO')" class="nav-item"
                             th:with="n=${@avisos.deUsuario(#authentication.name)}">
                             <a class="nav-link" th:href="@{/conversaciones}">✉ Mensajes

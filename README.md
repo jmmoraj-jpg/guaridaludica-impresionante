@@ -12,6 +12,7 @@ Web de un proyecto personal **sin ánimo de lucro** para mostrar piezas impresas
 - Registro e inicio de sesión (contraseñas cifradas con BCrypt). El registro exige aceptar la política de privacidad y guarda la fecha de aceptación.
 - Perfil de usuario (`/perfil`): consulta de datos básicos, elección de avatar predefinido o subida de avatar personalizado (Cloudinary), gestión de direcciones de envío y opción para **borrar la propia cuenta** (con confirmación y contraseña, siempre que no existan solicitudes en curso).
 - Favoritos: corazón en las tarjetas y en el detalle, y página "Mis favoritos".
+- Panel **Mis piezas** (`/mis-piezas`): vista visual con miniatura/portada, estado actualizado y enlace directo al chat, dividida entre piezas **en curso** e historial de **entregadas**, con filtros rápidos (*Todas*, *En curso*, *Entregadas*) con contador y paginación.
 - Conversaciones con el creador sobre una pieza o solicitud personalizada (con imágenes de referencia y enlace): la conversación se crea al enviar el primer mensaje, y desde ella se puede **solicitar** o **cancelar** la pieza.
 - Seguimiento de la solicitud: estado, resumen de piezas y colores acordados, precio acordado y avisos de mensajes sin leer (incluyendo notificaciones push) en el menú y en "Mis mensajes".
 - Home dinámica: etiqueta amarilla de **novedad** y tarjeta con las piezas que se están imprimiendo, su avance y la cola de solicitudes.
@@ -68,7 +69,7 @@ CONSULTA → SOLICITADA → ACEPTADA → EN_IMPRESION → LISTA → ENTREGADA
 src/main/java/com/guaridaludica/guaridaimpresionante/
 ├── config/        Seguridad, Cloudinary y carga inicial de datos
 ├── controller/    Controladores web y administración (catálogo, calculadora, piezas,
-│                  filamentos, ventas, usuarios, mensajes, cuenta, etc.)
+│                  mis piezas, filamentos, ventas, usuarios, mensajes, cuenta, etc.)
 ├── model/         Entidades JPA (Producto, ImagenProducto, Filamento, ProductoFilamento,
 │                  Categoria, Usuario, Direccion, Favorito, Conversacion, Mensaje,
 │                  Impresion, Venta) y enumerados (Rol, EstadoConversacion)
@@ -91,8 +92,9 @@ src/main/resources/
 └── templates/
     ├── fragments/            Cabecera, navbar, pie, hilo de mensajes y paginación reutilizables
     ├── perfil/               Configuración de cuenta, avatares y direcciones de envío
-    └── admin/                Pantallas de administración (piezas, filamentos, calculadora,
-                              ventas, usuarios, mensajes, etc.)
+    ├── admin/                Pantallas de administración (piezas, filamentos, calculadora,
+    │                         ventas, usuarios, mensajes, etc.)
+    └── mis-piezas.html       Panel de seguimiento e historial de piezas del usuario
 ```
 
 ## Requisitos
@@ -177,7 +179,7 @@ El despliegue está configurado en [Render](https://render.com/) conectado a [Su
 
 | Rol | Permisos |
 |---|---|
-| `USUARIO` | Favoritos, perfil con avatares/direcciones, conversaciones y solicitudes de piezas |
+| `USUARIO` | Favoritos, perfil con avatares/direcciones, panel "Mis piezas", conversaciones y solicitudes de piezas |
 | `ENCARGADO` | Lo anterior y la bandeja de mensajes: leer, responder (con respuestas rápidas) y cambiar el estado de las solicitudes. No gestiona piezas, filamentos, calculadora, ventas, usuarios, categorías ni impresora |
 | `ADMIN` | Todo lo anterior y la gestión de piezas, filamentos, calculadora de costes, ventas, usuarios, categorías e impresora |
 
@@ -202,7 +204,8 @@ El despliegue está configurado en [Render](https://render.com/) conectado a [Su
 - [x] Gestión, detalle de perfil y borrado de cuentas de usuario desde administración (`ADMIN`)
 - [x] Historial y estadísticas de ventas (`ADMIN`)
 - [x] Respuestas rápidas predefinidas en conversaciones de administración
-- [x] Descuento automático de stock o registro rápido de venta al entregar un encargo
+- [x] Panel de seguimiento e historial de piezas del usuario ("Mis piezas") con filtros y paginación
+- [ ] Descuento automático de stock o registro rápido de venta al entregar un encargo
 
 ## Seguridad
 

@@ -12,7 +12,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 
-public interface ConversacionRepository extends JpaRepository<Conversacion, Long>, JpaSpecificationExecutor<Conversacion> {
+public interface ConversacionRepository
+    extends JpaRepository<Conversacion, Long>, JpaSpecificationExecutor<Conversacion> {
 
   @Query("""
       select c from Conversacion c
@@ -44,7 +45,16 @@ public interface ConversacionRepository extends JpaRepository<Conversacion, Long
 
   boolean existsByUsuarioIdAndEstadoIn(Long usuarioId, Collection<EstadoConversacion> estados);
 
-  Page<Conversacion>  findByEstado(EstadoConversacion estado, Pageable pageable);
-  
+  Page<Conversacion> findByEstado(EstadoConversacion estado, Pageable pageable);
+
   List<Conversacion> findTop5ByUsuarioEmailIgnoreCaseAndProductoIsNullOrderByUltimaActividadDesc(String email);
+
+  @Query("""
+      select c from Conversacion c
+      left join fetch c.producto p
+      where lower(c.usuario.email) = lower(:email)
+        and c.estado <> com.guaridaludica.guaridaimpresionante.model.EstadoConversacion.CANCELADA
+      order by c.ultimaActividad desc, c.id desc
+      """)
+  List<Conversacion> findParaMisPiezas(@Param("email") String email);
 }
