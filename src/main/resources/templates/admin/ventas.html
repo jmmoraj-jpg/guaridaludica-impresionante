@@ -137,6 +137,8 @@
                                     th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy HH:mm')}">fecha</td>
                                 <td>
                                     <div th:text="${v.concepto}">Concepto</div>
+                                    <div class="small text-secondary" th:if="${v.producto != null}"
+                                        th:text="'Pieza: ' + ${v.producto.nombre}">Pieza</div>
                                     <span class="etiqueta mt-1"
                                         th:text="${v.origen == 'CONVERSACION' ? 'Encargo' : 'Registro manual'}">Origen</span>
                                 </td>
