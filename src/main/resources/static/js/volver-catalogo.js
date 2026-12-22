@@ -7,8 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const actualizarVisibilidad = () => {
         const rect = catalogo.getBoundingClientRect();
-        const mostrar = rect.top < -120 && rect.bottom > -250;
-        btn.classList.toggle('visible', mostrar);
+        btn.classList.toggle('visible', rect.top < -120);
     };
 
     btn.addEventListener('click', (e) => {
@@ -21,5 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('scroll', actualizarVisibilidad, { passive: true });
     window.addEventListener('resize', actualizarVisibilidad, { passive: true });
+    document.addEventListener('catalogo:actualizado', actualizarVisibilidad);
     actualizarVisibilidad();
 });

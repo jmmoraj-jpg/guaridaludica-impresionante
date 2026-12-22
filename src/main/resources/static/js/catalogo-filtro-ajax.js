@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Reemplaza el contenido del catálogo sin tocar el scroll
             catalogo.innerHTML = nuevoCatalogo.innerHTML;
+            document.dispatchEvent(new CustomEvent('catalogo:actualizado'));
 
             if (guardarHistorial) {
                 const urlObj = new URL(urlCompleta, window.location.origin);
