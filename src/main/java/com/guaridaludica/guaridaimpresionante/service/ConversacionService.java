@@ -275,6 +275,20 @@ public class ConversacionService {
 
         if (pasaAEntregada) {
             ventaService.registrarDesdeConversacionEntregada(c);
+
+            if (c.getProducto() != null) {
+                Usuario autorGuarida = resolverAutorGuarida(c);
+                String textoAviso = "¡Pieza entregada! Si te ha gustado, puedes dejar tu valoración sobre «"
+                        + c.getProducto().getNombre()
+                        + "» desde Mis piezas (Entregadas).";
+
+                Mensaje aviso = new Mensaje();
+                aviso.setAutor(autorGuarida);
+                aviso.setTexto(textoAviso);
+                aviso.setDeLaGuarida(true);
+                c.addMensaje(aviso);
+                c.setUltimoResumen(recortar(textoAviso, 120));
+            }
         }
 
         String pieza = nombrePieza(c);
@@ -436,5 +450,18 @@ public class ConversacionService {
                 recortar(limpio, 110));
 
         return guardada;
+    }
+
+    private Usuario resolverAutorGuarida(Conversacion c) {
+        for (int i = c.getMensajes().size() - 1; i >= 0; i--) {
+            Mensaje m = c.getMensajes().get(i);
+            if (m.isDeLaGuarida() && m.getAutor() != null) {
+                return m.getAutor();
+            }
+        }
+        return usuarioRepository.findAll().stream()
+                .filter(u -> u.getRol() == Rol.ADMIN)
+                .findFirst()
+                .orElse(c.getUsuario());
     }
 }

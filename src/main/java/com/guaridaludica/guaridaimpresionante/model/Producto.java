@@ -1,5 +1,6 @@
 package com.guaridaludica.guaridaimpresionante.model;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,6 +76,9 @@ public class Producto {
 
     @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer orden = 0;
+
+    @Column(name = "fecha_novedad")
+    private LocalDateTime fechaNovedad;
 
     public String getTiempoTexto() {
         if (tiempoImpresionMinutos == null)

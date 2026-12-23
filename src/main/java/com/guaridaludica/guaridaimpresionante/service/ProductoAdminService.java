@@ -24,6 +24,8 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.time.LocalDateTime;
+
 @Service
 public class ProductoAdminService {
 
@@ -52,11 +54,14 @@ public class ProductoAdminService {
     public Producto guardar(ProductoForm form, List<MultipartFile> nuevas,
             List<Long> eliminar, String portada) {
 
-        Producto p = (form.getId() == null)
+        boolean eraNueva = (form.getId() == null);
+        Producto p = eraNueva
                 ? new Producto()
                 : productoRepository.findWithImagenesById(form.getId()).orElseThrow();
 
-        if (form.getId() == null) {
+        boolean eraNovedad = !eraNueva && p.isNovedad();
+
+        if (eraNueva) {
             Integer minOrden = productoRepository.findAll(Sort.by(Sort.Direction.ASC, "orden")).stream()
                     .map(Producto::getOrden)
                     .filter(o -> o != null)
@@ -84,10 +89,7 @@ public class ProductoAdminService {
                         pf.setFilamento(filamento);
                         pf.setGramos(faf.getGramos());
 
-                        // Asignamos la clave compuesta
-                        pf.getId().setProductoId(p.getId() != null ? p.getId() : null); // Se asignará correctamente al
-                                                                                        // guardar si es nuevo, o puedes
-                                                                                        // usar el id si ya existe
+                        pf.getId().setProductoId(p.getId() != null ? p.getId() : null);
                         pf.getId().setFilamentoId(filamento.getId());
 
                         p.getFilamentosUsados().add(pf);
@@ -103,6 +105,14 @@ public class ProductoAdminService {
         p.setVisible(form.isVisible());
         p.setNovedad(form.isNovedad());
         p.setMulticolor(form.isMulticolor());
+
+        if (p.isNovedad()) {
+            if (eraNueva || !eraNovedad || p.getFechaNovedad() == null) {
+                p.setFechaNovedad(LocalDateTime.now());
+            }
+        } else {
+            p.setFechaNovedad(null);
+        }
 
         // 1. Imágenes marcadas para eliminar
         if (eliminar != null && !eliminar.isEmpty()) {
