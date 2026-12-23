@@ -193,9 +193,24 @@
         </section>
     </main>
 
+    <!-- Modal para ampliar la imagen activa del carrusel -->
+    <div class="modal fade" id="modalAmpliarImagen" tabindex="-1" aria-labelledby="modalAmpliarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 overflow-hidden">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-6 text-secondary" id="modalAmpliarTitulo">Vista ampliada</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center pt-2">
+                    <img id="modalAmpliarImg" src="" alt="" class="img-fluid rounded-3"
+                        style="max-height: 75vh; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
     <script th:src="@{/js/pieza.js}"></script>
-</body>
 </body>
 
 </html>

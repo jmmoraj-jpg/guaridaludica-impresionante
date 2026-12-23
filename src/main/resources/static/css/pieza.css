@@ -77,3 +77,7 @@
 .descripcion-pieza.expandida {
     overflow: hidden;
 }
+
+.carousel-item.active img {
+    cursor: zoom-in;
+}
