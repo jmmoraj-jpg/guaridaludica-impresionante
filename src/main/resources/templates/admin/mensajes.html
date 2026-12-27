@@ -92,8 +92,14 @@
                                             th:alt="'Avatar de ' + (${c.usuario != null ? c.usuario.nombre : 'Usuario'})"
                                             class="rounded-circle object-fit-cover flex-shrink-0 border"
                                             style="width: 32px; height: 32px;">
-                                        <span
-                                            th:text="${c.usuario != null ? c.usuario.nombre : 'Usuario'}">Nombre</span>
+                                        <div class="min-w-0">
+                                            <div class="fw-semibold text-truncate"
+                                                th:text="${c.usuario != null ? c.usuario.nombre : 'Usuario'}">Nombre
+                                            </div>
+                                            <div class="small text-secondary text-truncate"
+                                                th:if="${c.usuario != null and c.usuario.email != null}"
+                                                th:text="${c.usuario.email}">correo@ejemplo.com</div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td th:text="${c.producto != null ? c.producto.nombre : '💡 Solicitud Personalizada'}">

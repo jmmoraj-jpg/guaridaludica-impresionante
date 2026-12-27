@@ -19,7 +19,9 @@
                     th:text="${conv.producto != null ? conv.producto.nombre : '💡 Solicitud Personalizada'}">Pieza</div>
 
                 <div class="small text-secondary" th:if="${vistaGuarida}"
-                    th:text="'Conversación con ' + ${conv.usuario.nombre}">Conversación con ...</div>
+                    th:text="'Conversación con ' + ${conv.usuario.nombre} + ' (' + ${conv.usuario.email} + ')'">
+                    Conversación con ...
+                </div>
 
                 <!-- Enlace a la pieza del catálogo (solo si existe producto) -->
                 <a class="small" th:if="${conv.producto != null}" th:href="@{/pieza/{id}(id=${conv.producto.id})}">Ver
@@ -124,7 +126,8 @@
                                 </select>
                             </div>
                             <div class="col-12 col-sm-2 text-end">
-                                <button type="button" class="btn btn-sm btn-outline-danger btn-pill btn-quitar-linea d-none"
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger btn-pill btn-quitar-linea d-none"
                                     title="Quitar">✕</button>
                             </div>
                         </div>
@@ -163,8 +166,10 @@
                         th:alt="'Avatar de ' + (${m.autor != null ? m.autor.nombre : (m.deLaGuarida ? 'La Guarida' : 'Usuario')})"
                         class="burbuja-avatar">
                     <small class="m-0">
-                        <span th:text="${(vistaGuarida ? m.autor.nombre : (m.deLaGuarida ? 'La Guarida' : 'Tú'))
-                            + ' · ' + #temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">Autor · fecha</span>
+                        <span th:text="${(vistaGuarida
+        ? m.autor.nombre + (!m.deLaGuarida ? ' (' + m.autor.email + ')' : '')
+        : (m.deLaGuarida ? 'La Guarida' : 'Tú'))
+    + ' · ' + #temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">Autor · fecha</span>
                         <span th:if="${m.deLaGuarida == vistaGuarida}" class="ms-1"
                             th:text="${m.leido} ? '· ✓✓ Leído' : '· ✓ Enviado'"
                             th:title="${m.leido} ? 'Leído' : 'Aún no leído'">· ✓ Enviado</span>
