@@ -1,0 +1,73 @@
+package com.guaridaludica.guaridaimpresionante.controller;
+
+import com.guaridaludica.guaridaimpresionante.model.Extra;
+import com.guaridaludica.guaridaimpresionante.repository.ExtraRepository;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+
+@Controller
+@RequestMapping("/admin/extras")
+public class AdminExtraController {
+
+    private final ExtraRepository extraRepository;
+
+    public AdminExtraController(ExtraRepository extraRepository) {
+        this.extraRepository = extraRepository;
+    }
+
+    @GetMapping
+    public String listar(@RequestParam(required = false) Long editarId, Model model) {
+        model.addAttribute("extras", extraRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre")));
+
+        Extra extraForm = new Extra();
+        extraForm.setActivo(true);
+        if (editarId != null) {
+            extraForm = extraRepository.findById(editarId).orElse(extraForm);
+        }
+        model.addAttribute("extraForm", extraForm);
+        return "admin/extras";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@ModelAttribute("extraForm") Extra form,
+            RedirectAttributes redirect) {
+        String nombre = form.getNombre() != null ? form.getNombre().trim() : "";
+        if (nombre.isEmpty()) {
+            redirect.addFlashAttribute("error", "El nombre del extra es obligatorio.");
+            return "redirect:/admin/extras";
+        }
+
+        BigDecimal precio = form.getPrecioPorUnidad() != null ? form.getPrecioPorUnidad() : BigDecimal.ZERO;
+        if (precio.compareTo(BigDecimal.ZERO) < 0) {
+            precio = BigDecimal.ZERO;
+        }
+
+        Extra extra = (form.getId() != null)
+                ? extraRepository.findById(form.getId()).orElse(new Extra())
+                : new Extra();
+
+        extra.setNombre(nombre);
+        extra.setPrecioPorUnidad(precio);
+        extra.setActivo(form.isActivo());
+
+        extraRepository.save(extra);
+        redirect.addFlashAttribute("mensaje",
+                form.getId() != null ? "Extra actualizado." : "Extra dado de alta.");
+        return "redirect:/admin/extras";
+    }
+
+    @PostMapping("/{id}/toggle")
+    public String toggleActivo(@PathVariable Long id, RedirectAttributes redirect) {
+        extraRepository.findById(id).ifPresent(extra -> {
+            extra.setActivo(!extra.isActivo());
+            extraRepository.save(extra);
+        });
+        redirect.addFlashAttribute("mensaje", "Estado del extra actualizado.");
+        return "redirect:/admin/extras";
+    }
+}

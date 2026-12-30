@@ -61,6 +61,12 @@
                         </a>
                     </li>
                     <li>
+                        <a th:href="@{/admin/extras}"
+                            th:classappend="${seccionActiva == 'extras'} ? 'activo'">
+                            <span>🧩 Extras</span>
+                        </a>
+                    </li>
+                    <li>
                         <a th:href="@{/admin/calculadora}"
                             th:classappend="${seccionActiva == 'calculadora'} ? 'activo'">
                             <span>🧮 Calculadora</span>

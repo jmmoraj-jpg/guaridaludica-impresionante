@@ -42,6 +42,21 @@ public class AdminCalculadoraController {
         model.addAttribute("filamentos", filamentoRepository.findAll(Sort.by("nombre").ascending()));
         model.addAttribute("extrasCatalogo", extraRepository.findByActivoTrueOrderByNombreAsc());
         model.addAttribute("productoIdSeleccionado", productoId);
+        model.addAttribute("extrasCatalogo", extraRepository.findByActivoTrueOrderByNombreAsc());
+
+        boolean tieneExtrasInactivos = false;
+        if (productoId != null) {
+            Producto producto = productoRepository.findById(productoId).orElse(null);
+            model.addAttribute("productoSeleccionado", producto);
+
+            if (producto != null && producto.getExtrasUsados() != null) {
+                tieneExtrasInactivos = producto.getExtrasUsados().stream()
+                        .anyMatch(pe -> pe.getExtra() != null && !pe.getExtra().isActivo());
+            }
+        }
+
+        model.addAttribute("avisoExtrasInactivos", tieneExtrasInactivos);
+
         return "admin/calculadora";
     }
 
