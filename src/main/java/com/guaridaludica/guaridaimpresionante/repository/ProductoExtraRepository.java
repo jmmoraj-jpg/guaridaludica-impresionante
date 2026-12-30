@@ -6,4 +6,7 @@ import com.guaridaludica.guaridaimpresionante.model.ProductoExtra;
 
 public interface ProductoExtraRepository extends JpaRepository<ProductoExtra, Long> {
     void deleteByProductoId(Long productoId);
+
+    boolean existsByExtraId(Long extraId);
+
 }

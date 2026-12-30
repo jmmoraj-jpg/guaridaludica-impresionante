@@ -2,6 +2,9 @@ package com.guaridaludica.guaridaimpresionante.controller;
 
 import com.guaridaludica.guaridaimpresionante.model.Extra;
 import com.guaridaludica.guaridaimpresionante.repository.ExtraRepository;
+import com.guaridaludica.guaridaimpresionante.repository.ProductoExtraRepository;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,9 +18,11 @@ import java.math.BigDecimal;
 public class AdminExtraController {
 
     private final ExtraRepository extraRepository;
+    private final ProductoExtraRepository productoExtraRepository;
 
-    public AdminExtraController(ExtraRepository extraRepository) {
+    public AdminExtraController(ExtraRepository extraRepository, ProductoExtraRepository productoExtraRepository) {
         this.extraRepository = extraRepository;
+        this.productoExtraRepository = productoExtraRepository;
     }
 
     @GetMapping
@@ -68,6 +73,33 @@ public class AdminExtraController {
             extraRepository.save(extra);
         });
         redirect.addFlashAttribute("mensaje", "Estado del extra actualizado.");
+        return "redirect:/admin/extras";
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(@PathVariable Long id, RedirectAttributes redirect) {
+        if (!extraRepository.existsById(id)) {
+            redirect.addFlashAttribute("error", "El extra no existe.");
+            return "redirect:/admin/extras";
+        }
+
+        if (productoExtraRepository.existsByExtraId(id)) {
+            redirect.addFlashAttribute(
+                    "error",
+                    "No se puede eliminar porque está asignado a una o más piezas. Desactívalo en su lugar.");
+            return "redirect:/admin/extras";
+        }
+
+        try {
+            extraRepository.deleteById(id);
+            redirect.addFlashAttribute("mensaje", "Extra eliminado.");
+        } catch (DataIntegrityViolationException ex) {
+            // Red de seguridad si en Supabase hay FK / carrera concurrente
+            redirect.addFlashAttribute(
+                    "error",
+                    "No se pudo eliminar el extra porque tiene referencias activas.");
+        }
+
         return "redirect:/admin/extras";
     }
 }

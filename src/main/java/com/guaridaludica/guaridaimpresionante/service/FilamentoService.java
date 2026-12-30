@@ -24,16 +24,16 @@ public class FilamentoService {
 
     private final FilamentoRepository filamentoRepository;
     private final HistorialFilamentoRepository historialFilamentoRepository;
-    private final PrecioAjusteService precioAjusteService;
+    // private final PrecioAjusteService precioAjusteService;
     private final ProductoRepository productoRepository;
 
     public FilamentoService(FilamentoRepository filamentoRepository,
             HistorialFilamentoRepository historialFilamentoRepository,
-            PrecioAjusteService precioAjusteService,
+            // PrecioAjusteService precioAjusteService,
             ProductoRepository productoRepository) {
         this.filamentoRepository = filamentoRepository;
         this.historialFilamentoRepository = historialFilamentoRepository;
-        this.precioAjusteService = precioAjusteService;
+        // this.precioAjusteService = precioAjusteService;
         this.productoRepository = productoRepository;
     }
 

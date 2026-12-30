@@ -31,8 +31,8 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small fw-semibold">Precio unidad (€)</label>
-                            <input type="number" th:field="*{precioPorUnidad}" class="form-control"
-                                step="0.01" min="0" placeholder="0.35" required>
+                            <input type="number" th:field="*{precioPorUnidad}" class="form-control" step="0.01" min="0"
+                                placeholder="0.35" required>
                         </div>
                         <div class="col-md-2">
                             <div class="form-check mb-2">
@@ -58,24 +58,40 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="e : ${extras}">
+                            <tr th:each="e : ${extras}"
+                                th:with="enUso=${extrasEnUsoIds != null and #lists.contains(extrasEnUsoIds, e.id)}">
                                 <td class="fw-semibold" th:text="${e.nombre}">Kit LED</td>
                                 <td class="text-end"
-                                    th:text="${#numbers.formatDecimal(e.precioPorUnidad != null ? e.precioPorUnidad : 0, 1, 'POINT', 2, 'POINT') + ' €'}">
-                                    0.50 €</td>
+                                    th:text="${#numbers.formatDecimal(e.precioPorUnidad != null ? e.precioPorUnidad : 0, 1, 'POINT', 2, 'COMMA') + ' €'}">
+                                    0,50 €</td>
                                 <td>
                                     <span class="etiqueta mat-petg" th:if="${e.activo}">Activo</span>
                                     <span class="etiqueta" th:unless="${e.activo}">Inactivo</span>
+                                    <span class="badge text-bg-light border ms-1" th:if="${enUso}">En uso</span>
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
                                         <a th:href="@{/admin/extras(editarId=${e.id})}"
                                             class="btn btn-sm btn-pill btn-borde">Editar</a>
+
                                         <form th:action="@{/admin/extras/{id}/toggle(id=${e.id})}" method="post"
                                             class="m-0">
                                             <button type="submit" class="btn btn-sm btn-pill btn-borde"
                                                 th:text="${e.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
                                         </form>
+
+                                        <form th:if="${!enUso}" th:action="@{/admin/extras/{id}/eliminar(id=${e.id})}"
+                                            method="post" class="m-0"
+                                            onsubmit="return confirm('¿Eliminar este extra? Esta acción no se puede deshacer.');">
+                                            <button type="submit" class="btn btn-sm btn-pill btn-borde text-danger">
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                        <button th:if="${enUso}" type="button"
+                                            class="btn btn-sm btn-pill btn-borde disabled" disabled
+                                            title="Asignado a una o más piezas; desactívalo en su lugar">
+                                            En uso
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
