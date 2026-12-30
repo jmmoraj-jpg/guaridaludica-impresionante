@@ -105,8 +105,11 @@ public class PrecioAjusteService {
         }
         Map<Long, BigDecimal> diferencias = new HashMap<>();
         for (Producto p : productos) {
-            if (p.getId() != null && necesitaRevision(p)) {
-                diferencias.put(p.getId(), diferenciaCoste(p));
+            if (p.getId() != null) {
+                BigDecimal diff = diferenciaCoste(p);
+                if (diff != null && diff.abs().compareTo(UMBRAL_AVISO_EUROS) >= 0) {
+                    diferencias.put(p.getId(), diff);
+                }
             }
         }
         return diferencias;
