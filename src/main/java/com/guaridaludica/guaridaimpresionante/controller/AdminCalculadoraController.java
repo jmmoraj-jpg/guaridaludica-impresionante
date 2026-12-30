@@ -1,5 +1,6 @@
 package com.guaridaludica.guaridaimpresionante.controller;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Sort;
@@ -12,8 +13,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.guaridaludica.guaridaimpresionante.model.Producto;
+import com.guaridaludica.guaridaimpresionante.model.ProductoExtra;
+import com.guaridaludica.guaridaimpresionante.repository.ExtraRepository;
 import com.guaridaludica.guaridaimpresionante.repository.FilamentoRepository;
 import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
+
+import jakarta.transaction.Transactional;
 
 @Controller
 @RequestMapping("/admin/calculadora")
@@ -21,44 +26,69 @@ public class AdminCalculadoraController {
 
     private final ProductoRepository productoRepository;
     private final FilamentoRepository filamentoRepository;
+    private final ExtraRepository extraRepository;
 
     public AdminCalculadoraController(ProductoRepository productoRepository,
-            FilamentoRepository filamentoRepository) {
+            FilamentoRepository filamentoRepository,
+            ExtraRepository extraRepository) {
         this.productoRepository = productoRepository;
         this.filamentoRepository = filamentoRepository;
+        this.extraRepository = extraRepository;
     }
 
     @GetMapping
     public String mostrar(@RequestParam(required = false) Long productoId, Model model) {
         model.addAttribute("productos", productoRepository.findAll(Sort.by("nombre").ascending()));
         model.addAttribute("filamentos", filamentoRepository.findAll(Sort.by("nombre").ascending()));
+        model.addAttribute("extrasCatalogo", extraRepository.findByActivoTrueOrderByNombreAsc());
         model.addAttribute("productoIdSeleccionado", productoId);
         return "admin/calculadora";
     }
 
     @PostMapping("/guardar-calculo")
+    @Transactional
     public String guardarCalculo(@RequestParam("productoId") Long productoId,
             @RequestParam("costeProduccion") Double costeProduccion,
             @RequestParam("margenBeneficio") Double margenBeneficio,
             @RequestParam("precioSugerido") Double precioSugerido,
             @RequestParam(name = "extras", required = false, defaultValue = "0.0") Double extras,
+            @RequestParam(name = "extraIds", required = false) List<Long> extraIds,
+            @RequestParam(name = "extraCantidades", required = false) List<Double> extraCantidades,
             RedirectAttributes redirectAttributes) {
 
         Optional<Producto> productoOpt = productoRepository.findById(productoId);
-        if (productoOpt.isPresent()) {
-            Producto producto = productoOpt.get();
-            producto.setCosteProduccion(costeProduccion);
-            producto.setMargenBeneficioAplicado(margenBeneficio);
-            producto.setPrecioSugerido(precioSugerido);
-            producto.setExtras(extras);
-
-            productoRepository.save(producto);
-            redirectAttributes.addFlashAttribute("exito",
-                    "¡Cálculo guardado correctamente en la pieza '" + producto.getNombre() + "'!");
-        } else {
+        if (productoOpt.isEmpty()) {
             redirectAttributes.addFlashAttribute("error", "No se encontró la pieza seleccionada.");
+            return "redirect:/admin/calculadora";
         }
 
-        return "redirect:/admin/calculadora";
+        Producto producto = productoOpt.get();
+        producto.setCosteProduccion(costeProduccion);
+        producto.setMargenBeneficioAplicado(margenBeneficio);
+        producto.setPrecioSugerido(precioSugerido);
+        producto.setExtras(extras);
+
+        producto.getExtrasUsados().clear();
+        if (extraIds != null && extraCantidades != null) {
+            int n = Math.min(extraIds.size(), extraCantidades.size());
+            for (int i = 0; i < n; i++) {
+                Long idExtra = extraIds.get(i);
+                Double cant = extraCantidades.get(i);
+                if (idExtra != null && cant != null && cant > 0) {
+                    extraRepository.findById(idExtra).ifPresent(extra -> {
+                        ProductoExtra pe = new ProductoExtra();
+                        pe.setProducto(producto);
+                        pe.setExtra(extra);
+                        pe.setCantidad(cant);
+                        producto.getExtrasUsados().add(pe);
+                    });
+                }
+            }
+        }
+
+        productoRepository.save(producto);
+        redirectAttributes.addFlashAttribute("exito",
+                "¡Cálculo y extras guardados en '" + producto.getNombre() + "'!");
+        return "redirect:/admin/calculadora?productoId=" + productoId;
     }
 }

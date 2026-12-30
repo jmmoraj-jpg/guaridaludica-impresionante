@@ -14,6 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const listaFilamentos = document.getElementById("listaFilamentos");
     const btnAnadirFilamento = document.getElementById("btnAnadirFilamento");
 
+    const listaExtras = document.getElementById("listaExtras");
+    const btnAnadirExtra = document.getElementById("btnAnadirExtra");
+    const inputsExtrasOcultos = document.getElementById("inputsExtrasOcultos");
+
     const inputCosteHora = document.getElementById("costeHora");
     const inputFactorRiesgo = document.getElementById("factorRiesgo");
     const inputMargen = document.getElementById("margenBeneficio");
@@ -32,6 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const resBeneficio = document.getElementById("resBeneficio");
 
     // Referencias para el formulario de guardado en base de datos
+    const formGuardarCalculo = document.getElementById("formGuardarCalculo");
     const inputProductoId = document.getElementById("inputProductoId");
     const inputCosteProduccion = document.getElementById("inputCosteProduccion");
     const inputMargenBeneficio = document.getElementById("inputMargenBeneficio");
@@ -39,11 +44,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputExtrasGuardado = document.getElementById("inputExtrasGuardado");
     const btnGuardarCalculo = document.getElementById("btnGuardarCalculo");
 
-    // Guardamos las opciones HTML del inventario de filamentos del primer select antes de alterar nada
-    const selectInicial = document.querySelector(".select-filamento");
-    const opcionesFilamentosHtml = selectInicial
-        ? selectInicial.innerHTML
+    // Guardamos las opciones HTML iniciales antes de alterar el DOM
+    const selectFilamentoInicial = document.querySelector(".select-filamento");
+    const opcionesFilamentosHtml = selectFilamentoInicial
+        ? selectFilamentoInicial.innerHTML
         : `<option value="" data-precio="${PRECIO_KG_DEFECTO}">Estándar / Otro (20,00 €/kg)</option>`;
+
+    const selectExtraInicial = listaExtras ? listaExtras.querySelector(".select-extra") : null;
+    const opcionesExtrasHtml = selectExtraInicial
+        ? selectExtraInicial.innerHTML
+        : `<option value="" data-precio="0" selected>-- Sin extra / manual --</option>`;
 
     function formatearEuros(valor) {
         return valor.toFixed(2).replace(".", ",") + " €";
@@ -61,10 +71,12 @@ document.addEventListener("DOMContentLoaded", () => {
         textoHoras.textContent = `Equivale a ${h} h ${m} min`;
     }
 
-    function actualizarBotonesQuitar() {
-        const filas = listaFilamentos.querySelectorAll(".fila-filamento");
+    function actualizarBotonesQuitar(contenedor, selectorFila, selectorBoton) {
+        if (!contenedor) return;
+        const filas = contenedor.querySelectorAll(selectorFila);
         filas.forEach((fila) => {
-            const btnQuitar = fila.querySelector(".btn-quitar-filamento");
+            const btnQuitar = fila.querySelector(selectorBoton);
+            if (!btnQuitar) return;
             if (filas.length > 1) {
                 btnQuitar.classList.remove("d-none");
             } else {
@@ -73,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // --- FILAMENTOS ---
     function renderizarFilaFilamento(filamentoId = "", gramos = 0, precioKg = PRECIO_KG_DEFECTO, mostrarQuitar = false) {
         const filaDiv = document.createElement("div");
         filaDiv.className = "fila-filamento border rounded-3 p-2 bg-light";
@@ -81,7 +94,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="col-md-5">
                     <label class="form-label small text-muted mb-1">Filamento</label>
                     <select class="form-select form-select-sm select-filamento">
-                        <option value="" data-precio="${PRECIO_KG_DEFECTO}" disabled ${!filamentoId ? "selected" : ""}>-- Selecciona un filamento --</option>
                         ${opcionesFilamentosHtml}
                     </select>
                 </div>
@@ -110,7 +122,115 @@ document.addEventListener("DOMContentLoaded", () => {
     function resetearFilamentosPorDefecto(gramosDefecto = GRAMOS_INICIAL_DEFECTO) {
         listaFilamentos.innerHTML = "";
         renderizarFilaFilamento("", gramosDefecto, PRECIO_KG_DEFECTO, false);
-        actualizarBotonesQuitar();
+        actualizarBotonesQuitar(listaFilamentos, ".fila-filamento", ".btn-quitar-filamento");
+    }
+
+    // --- EXTRAS DE CATÁLOGO ---
+    function renderizarFilaExtra(extraId = "", cantidad = 0, precioUd = 0, mostrarQuitar = false) {
+        if (!listaExtras) return;
+
+        const filaDiv = document.createElement("div");
+        filaDiv.className = "fila-extra border rounded-3 p-2 bg-light";
+        filaDiv.innerHTML = `
+            <div class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted mb-1">Extra</label>
+                    <select class="form-select form-select-sm select-extra">
+                        ${opcionesExtrasHtml}
+                    </select>
+                </div>
+                <div class="col-5 col-md-2">
+                    <label class="form-label small text-muted mb-1">Cant.</label>
+                    <input type="number" class="form-control form-control-sm input-extra-cant" min="0" step="1" value="${cantidad}">
+                </div>
+                <div class="col-5 col-md-3">
+                    <label class="form-label small text-muted mb-1">€/ud</label>
+                    <input type="number" class="form-control form-control-sm input-extra-precio" min="0" step="0.0001" value="${precioUd}">
+                </div>
+                <div class="col-2 col-md-1 text-end">
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-quitar-extra ${mostrarQuitar ? "" : "d-none"}" title="Quitar extra">✕</button>
+                </div>
+            </div>
+        `;
+
+        listaExtras.appendChild(filaDiv);
+
+        const selectAgregado = filaDiv.querySelector(".select-extra");
+        if (extraId) {
+            selectAgregado.value = extraId;
+            if (precioUd === 0 || precioUd === "") {
+                const opt = selectAgregado.options[selectAgregado.selectedIndex];
+                const precioOpt = parseFloat(opt?.dataset?.precio);
+                if (!isNaN(precioOpt)) {
+                    filaDiv.querySelector(".input-extra-precio").value = precioOpt;
+                }
+            }
+        }
+    }
+
+    function resetearExtrasPorDefecto() {
+        if (!listaExtras) return;
+        listaExtras.innerHTML = "";
+        renderizarFilaExtra("", 0, 0, false);
+        actualizarBotonesQuitar(listaExtras, ".fila-extra", ".btn-quitar-extra");
+    }
+
+    function calcularCosteExtrasCatalogo() {
+        if (!listaExtras) return 0;
+        let total = 0;
+
+        listaExtras.querySelectorAll(".fila-extra").forEach((fila) => {
+            const extraId = fila.querySelector(".select-extra")?.value;
+            const cant = parseFloat(fila.querySelector(".input-extra-cant")?.value) || 0;
+            const precioUd = parseFloat(fila.querySelector(".input-extra-precio")?.value) || 0;
+
+            if (extraId && cant > 0) {
+                total += cant * precioUd;
+            }
+        });
+
+        return total;
+    }
+
+    function sincronizarExtrasOcultos() {
+        if (!inputsExtrasOcultos || !listaExtras) return;
+        inputsExtrasOcultos.innerHTML = "";
+
+        listaExtras.querySelectorAll(".fila-extra").forEach((fila) => {
+            const extraId = fila.querySelector(".select-extra")?.value;
+            const cant = parseFloat(fila.querySelector(".input-extra-cant")?.value) || 0;
+
+            if (extraId && cant > 0) {
+                const inputId = document.createElement("input");
+                inputId.type = "hidden";
+                inputId.name = "extraIds";
+                inputId.value = extraId;
+
+                const inputCant = document.createElement("input");
+                inputCant.type = "hidden";
+                inputCant.name = "extraCantidades";
+                inputCant.value = cant;
+
+                inputsExtrasOcultos.appendChild(inputId);
+                inputsExtrasOcultos.appendChild(inputCant);
+            }
+        });
+    }
+
+    function calcularCosteHoraDesdeMinutos(minutos) {
+        const mins = parseFloat(minutos);
+        if (isNaN(mins) || mins <= 0) {
+            return COSTE_HORA_DEFECTO;
+        }
+        const horas = mins / 60;
+        const extraDesgaste = Math.min(horas * PLUS_DESGASTE_POR_HORA, TOPE_PLUS_DESGASTE);
+        return COSTE_HORA_DEFECTO + extraDesgaste;
+    }
+
+    function aplicarCosteHoraAutomatico() {
+        if (!inputCosteHora) return;
+        const minutos = parseFloat(inputMinutos.value) || 0;
+        inputCosteHora.value = calcularCosteHoraDesdeMinutos(minutos).toFixed(2);
     }
 
     function calcular() {
@@ -118,7 +238,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const costeHora = parseFloat(inputCosteHora.value) || 0;
         const factorRiesgo = parseFloat(inputFactorRiesgo.value) || 0;
         const margen = parseFloat(inputMargen.value) || 0;
-        const extras = parseFloat(inputExtras.value) || 0;
+        const extrasManuales = parseFloat(inputExtras?.value) || 0;
+        const extrasCatalogo = calcularCosteExtrasCatalogo();
+        const extras = extrasCatalogo + extrasManuales;
 
         actualizarTextoHoras(minutos);
 
@@ -145,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const subtotalBase = costeMaterial + costeEnergia;
         const costeRiesgo = subtotalBase * (factorRiesgo / 100);
 
-        // 4. Coste real total
+        // 4. Coste real total (incluyendo extras de catálogo + manuales)
         const costeTotal = subtotalBase + costeRiesgo + extras;
 
         // 5. Precio con margen
@@ -156,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const beneficio = precioFinal - costeTotal;
 
-        // Pintar resultados de gramos y coste de material
+        // Pintar resultados
         resGramosTotales.textContent = gramosTotales % 1 === 0
             ? gramosTotales.toFixed(0)
             : gramosTotales.toFixed(1).replace(".", ",");
@@ -170,14 +292,14 @@ document.addEventListener("DOMContentLoaded", () => {
         resPrecioFinal.textContent = formatearEuros(precioFinal);
         resBeneficio.textContent = "+" + formatearEuros(beneficio);
 
-        // --- ACTUALIZAR CAMPOS OCULTOS PARA GUARDAR EN BBDD ---
+        // Actualizar campos ocultos para guardar en BBDD
         if (inputProductoId) {
             inputProductoId.value = selectPieza.value;
             inputCosteProduccion.value = costeTotal.toFixed(2);
             inputMargenBeneficio.value = margen;
             inputPrecioSugerido.value = precioFinal.toFixed(2);
             if (inputExtrasGuardado) {
-                inputExtrasGuardado.value = extras.toFixed(2);
+                inputExtrasGuardado.value = extras.toFixed(4);
             }
 
             if (selectPieza.value && selectPieza.value !== "") {
@@ -188,44 +310,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function calcularCosteHoraDesdeMinutos(minutos) {
-        const mins = parseFloat(minutos);
-        if (isNaN(mins) || mins <= 0) {
-            return COSTE_HORA_DEFECTO;
-        }
-        const horas = mins / 60;
-        const extraDesgaste = Math.min(horas * PLUS_DESGASTE_POR_HORA, TOPE_PLUS_DESGASTE);
-        return COSTE_HORA_DEFECTO + extraDesgaste;
-    }
-
-    function aplicarCosteHoraAutomatico() {
-        if (!inputCosteHora) return;
-        const minutos = parseFloat(inputMinutos.value) || 0;
-        inputCosteHora.value = calcularCosteHoraDesdeMinutos(minutos).toFixed(2);
-    }
-
-    // Añadir una nueva fila de color clonando la primera
+    // --- EVENTOS FILAMENTOS ---
     btnAnadirFilamento.addEventListener("click", () => {
-        const primeraFila = listaFilamentos.querySelector(".fila-filamento");
-        const nuevaFila = primeraFila.cloneNode(true);
-
-        const select = nuevaFila.querySelector(".select-filamento");
-        select.selectedIndex = 0;
-        nuevaFila.querySelector(".input-gramos").value = GRAMOS_FILA_NUEVA_DEFECTO;
-        nuevaFila.querySelector(".input-precio-kg").value = PRECIO_KG_DEFECTO;
-
-        listaFilamentos.appendChild(nuevaFila);
-        actualizarBotonesQuitar();
+        renderizarFilaFilamento("", GRAMOS_FILA_NUEVA_DEFECTO, PRECIO_KG_DEFECTO, true);
+        actualizarBotonesQuitar(listaFilamentos, ".fila-filamento", ".btn-quitar-filamento");
         calcular();
     });
 
-    // Delegación de eventos dentro de la lista de filamentos
     listaFilamentos.addEventListener("change", (e) => {
         if (e.target.classList.contains("select-filamento")) {
             const fila = e.target.closest(".fila-filamento");
             const opcion = e.target.options[e.target.selectedIndex];
-            const precioStr = opcion.getAttribute("data-precio");
-            const precio = parseFloat(precioStr);
+            const precio = parseFloat(opcion?.getAttribute("data-precio"));
             if (!isNaN(precio)) {
                 fila.querySelector(".input-precio-kg").value = precio;
             }
@@ -245,19 +341,66 @@ document.addEventListener("DOMContentLoaded", () => {
             const filas = listaFilamentos.querySelectorAll(".fila-filamento");
             if (filas.length > 1) {
                 btnQuitar.closest(".fila-filamento").remove();
-                actualizarBotonesQuitar();
+                actualizarBotonesQuitar(listaFilamentos, ".fila-filamento", ".btn-quitar-filamento");
                 calcular();
             }
         }
     });
 
-    // Al elegir una pieza del catálogo, rellena su tiempo, margen y filamentos guardados (o reinicia si elige manual)
+    // --- EVENTOS EXTRAS ---
+    if (btnAnadirExtra && listaExtras) {
+        btnAnadirExtra.addEventListener("click", () => {
+            renderizarFilaExtra("", 1, 0, true);
+            actualizarBotonesQuitar(listaExtras, ".fila-extra", ".btn-quitar-extra");
+            calcular();
+        });
+
+        listaExtras.addEventListener("change", (e) => {
+            if (e.target.classList.contains("select-extra")) {
+                const fila = e.target.closest(".fila-extra");
+                const opcion = e.target.options[e.target.selectedIndex];
+                const precio = parseFloat(opcion?.dataset?.precio);
+                const inputPrecio = fila.querySelector(".input-extra-precio");
+                const inputCant = fila.querySelector(".input-extra-cant");
+
+                if (inputPrecio && !isNaN(precio)) {
+                    inputPrecio.value = precio;
+                }
+                if (inputCant && e.target.value && (parseFloat(inputCant.value) || 0) === 0) {
+                    inputCant.value = 1;
+                }
+                calcular();
+            }
+        });
+
+        listaExtras.addEventListener("input", (e) => {
+            if (e.target.classList.contains("input-extra-cant") || e.target.classList.contains("input-extra-precio")) {
+                calcular();
+            }
+        });
+
+        listaExtras.addEventListener("click", (e) => {
+            const btnQuitar = e.target.closest(".btn-quitar-extra");
+            if (btnQuitar) {
+                const filas = listaExtras.querySelectorAll(".fila-extra");
+                if (filas.length > 1) {
+                    btnQuitar.closest(".fila-extra").remove();
+                    actualizarBotonesQuitar(listaExtras, ".fila-extra", ".btn-quitar-extra");
+                    calcular();
+                }
+            }
+        });
+    }
+
+    // --- CARGA DE PIEZA DEL CATÁLOGO ---
     selectPieza.addEventListener("change", () => {
         const opcion = selectPieza.options[selectPieza.selectedIndex];
 
         if (!selectPieza.value) {
             inputMargen.value = MARGEN_DEFECTO;
+            if (inputExtras) inputExtras.value = 0;
             resetearFilamentosPorDefecto(GRAMOS_INICIAL_DEFECTO);
+            resetearExtrasPorDefecto();
             aplicarCosteHoraAutomatico();
             calcular();
             return;
@@ -265,19 +408,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const tiempo = parseInt(opcion.dataset.tiempo, 10);
         inputMinutos.value = !isNaN(tiempo) ? tiempo : 0;
-
         aplicarCosteHoraAutomatico();
 
         const margenGuardado = parseFloat(opcion.dataset.margen);
         inputMargen.value = !isNaN(margenGuardado) ? margenGuardado : MARGEN_DEFECTO;
 
-        const extrasGuardados = parseFloat(opcion.dataset.extras);
-        inputExtras.value = !isNaN(extrasGuardados) ? extrasGuardados : 0;
-
+        // Filamentos guardados de la pieza
         const filamentosData = opcion.dataset.filamentos;
         if (filamentosData && filamentosData.trim() !== "") {
             listaFilamentos.innerHTML = "";
-
             const items = filamentosData.split(",");
             const mostrarQuitar = items.length > 1;
             items.forEach((item) => {
@@ -289,32 +428,68 @@ document.addEventListener("DOMContentLoaded", () => {
                     mostrarQuitar
                 );
             });
-            actualizarBotonesQuitar();
+            actualizarBotonesQuitar(listaFilamentos, ".fila-filamento", ".btn-quitar-filamento");
         } else {
             resetearFilamentosPorDefecto(0);
+        }
+
+        // Extras guardados de la pieza (si existen)
+        const extrasDetalle = opcion.dataset.extrasDetalle;
+        const extrasTotalGuardado = parseFloat(opcion.dataset.extras) || 0;
+
+        if (listaExtras && extrasDetalle && extrasDetalle.trim() !== "") {
+            listaExtras.innerHTML = "";
+            const items = extrasDetalle.split(",");
+            const mostrarQuitar = items.length > 1;
+            let sumaDetalle = 0;
+
+            items.forEach((item) => {
+                const [extraId, cant, precioUd] = item.split(":");
+                const cantidadNum = parseFloat(cant) || 0;
+                const precioNum = parseFloat(precioUd) || 0;
+                sumaDetalle += cantidadNum * precioNum;
+                renderizarFilaExtra(extraId || "", cantidadNum, precioNum, mostrarQuitar);
+            });
+            actualizarBotonesQuitar(listaExtras, ".fila-extra", ".btn-quitar-extra");
+
+            if (inputExtras) {
+                const remanenteManual = Math.max(0, extrasTotalGuardado - sumaDetalle);
+                inputExtras.value = remanenteManual > 0.005 ? remanenteManual.toFixed(2) : 0;
+            }
+        } else {
+            resetearExtrasPorDefecto();
+            if (inputExtras) {
+                inputExtras.value = extrasTotalGuardado;
+            }
         }
 
         calcular();
     });
 
-    // Al cambiar los minutos, rellena automáticamente Luz + desgaste (€/h) y recalcula
+    // --- OTROS PARÁMETROS ---
     inputMinutos.addEventListener("input", () => {
         aplicarCosteHoraAutomatico();
         calcular();
     });
 
-    // Recalcular ante cambios en el resto de parámetros
-    [
-        inputCosteHora,
-        inputFactorRiesgo,
-        inputMargen,
-        inputExtras,
-        checkRedondear
-    ].forEach(el => el.addEventListener("input", calcular));
+    [inputCosteHora, inputFactorRiesgo, inputMargen, inputExtras, checkRedondear]
+        .filter(Boolean)
+        .forEach((el) => {
+            el.addEventListener("input", calcular);
+            el.addEventListener("change", calcular);
+        });
 
+    if (formGuardarCalculo) {
+        formGuardarCalculo.addEventListener("submit", () => {
+            calcular();
+            sincronizarExtrasOcultos();
+        });
+    }
+
+    // Preselección inicial si viene ?productoId=...
     const preseleccionado = selectPieza.dataset.preseleccionado;
     if (preseleccionado) {
-        const existeOpcion = Array.from(selectPieza.options).some(opt => opt.value === preseleccionado);
+        const existeOpcion = Array.from(selectPieza.options).some((opt) => opt.value === preseleccionado);
         if (existeOpcion) {
             selectPieza.value = preseleccionado;
             selectPieza.dispatchEvent(new Event("change"));
@@ -322,6 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     aplicarCosteHoraAutomatico();
-    actualizarBotonesQuitar();
+    actualizarBotonesQuitar(listaFilamentos, ".fila-filamento", ".btn-quitar-filamento");
+    actualizarBotonesQuitar(listaExtras, ".fila-extra", ".btn-quitar-extra");
     calcular();
 });

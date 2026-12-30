@@ -42,7 +42,8 @@
                                             th:data-margen="${p.margenBeneficioAplicado != null ? p.margenBeneficioAplicado : 100}"
                                             th:data-extras="${p.extras != null ? p.extras : 0}"
                                             th:data-filamentos="${#aggregates.sum(p.filamentosUsados.![gramos]) != null ? 
-#strings.listJoin(p.filamentosUsados.![filamento.id + ':' + gramos + ':' + (filamento.precioPorKg != null ? filamento.precioPorKg : 20)], ',') : ''}">
+#strings.listJoin(p.filamentosUsados.![filamento.id + ':' + gramos + ':' + (filamento.precioPorKg != null ? filamento.precioPorKg : 20)], ',') : ''}"
+                                            th:data-extras-detalle="${!#lists.isEmpty(p.extrasUsados) ? #strings.listJoin(p.extrasUsados.![extra.id + ':' + cantidad + ':' + extra.precioPorUnidad], ',') : ''}">
                                             Torre de dados
                                         </option>
                                     </select>
@@ -131,11 +132,54 @@
                                     <div class="form-text">100% = duplicar el coste base.</div>
                                 </div>
 
-                                <div class="col-12">
+                                <!-- <div class="col-12">
                                     <label for="extras" class="form-label">Extras manuales (€) <span
                                             class="text-muted fw-normal">(imanes, postprocesado,
                                             pintura...)</span></label>
                                     <input type="number" id="extras" class="form-control" min="0" step="0.5" value="0">
+                                </div> -->
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label fw-semibold mb-0">Extras / herrajes del
+                                            catálogo</label>
+                                        <button type="button" id="btnAnadirExtra" class="btn btn-sm btn-pill btn-borde">
+                                            + Añadir extra
+                                        </button>
+                                    </div>
+
+                                    <div id="listaExtras" class="d-flex flex-column gap-2">
+                                        <div class="fila-extra border rounded-3 p-2 bg-light">
+                                            <div class="row g-2 align-items-end">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted mb-1">Extra</label>
+                                                    <select class="form-select form-select-sm select-extra">
+                                                        <option value="" data-precio="0" selected>-- Sin extra / manual
+                                                            --</option>
+                                                        <option th:each="e : ${extrasCatalogo}" th:value="${e.id}"
+                                                            th:text="${e.nombre} + ' (' + ${#numbers.formatDecimal(e.precioPorUnidad, 1, 4)} + ' €/' + ${e.unidadMedida} + ')'"
+                                                            th:data-precio="${e.precioPorUnidad}">
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-5 col-md-2">
+                                                    <label class="form-label small text-muted mb-1">Cant.</label>
+                                                    <input type="number"
+                                                        class="form-control form-control-sm input-extra-cant" min="0"
+                                                        step="1" value="0">
+                                                </div>
+                                                <div class="col-5 col-md-3">
+                                                    <label class="form-label small text-muted mb-1">€/ud</label>
+                                                    <input type="number"
+                                                        class="form-control form-control-sm input-extra-precio" min="0"
+                                                        step="0.0001" value="0">
+                                                </div>
+                                                <div class="col-2 col-md-1 text-end">
+                                                    <button type="button"
+                                                        class="btn btn-sm btn-outline-danger btn-quitar-extra d-none">✕</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -198,6 +242,7 @@
                                 <input type="hidden" id="inputMargenBeneficio" name="margenBeneficio" value="">
                                 <input type="hidden" id="inputPrecioSugerido" name="precioSugerido" value="">
                                 <input type="hidden" id="inputExtrasGuardado" name="extras" value="0.00">
+                                <div id="inputsExtrasOcultos"></div>
 
                                 <button type="submit" class="btn btn-success w-100" id="btnGuardarCalculo" disabled>
                                     💾 Guardar cálculo en esta pieza

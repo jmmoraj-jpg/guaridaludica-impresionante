@@ -81,9 +81,9 @@ public class FilamentoService {
             registrarMovimiento(guardado, "REPOSICION", precioAnterior, form.getPrecioPorKg(), form.getMotivo());
         }
 
-        if (cambioPrecio) {
-            precioAjusteService.recalcularPorFilamento(guardado.getId());
-        }
+        // if (cambioPrecio) {
+        //     precioAjusteService.recalcularPorFilamento(guardado.getId());
+        // }
     }
 
     @Transactional
@@ -104,7 +104,7 @@ public class FilamentoService {
     @Transactional
     public int recalcularPiezasAfectadas(Long filamentoId) {
         List<Producto> afectadas = productoRepository.buscarPorFilamentoId(filamentoId);
-        precioAjusteService.recalcularPorFilamento(filamentoId);
+        // precioAjusteService.recalcularPorFilamento(filamentoId);
         return afectadas.size();
     }
 

@@ -80,6 +80,9 @@ public class Producto {
     @Column(name = "fecha_novedad")
     private LocalDateTime fechaNovedad;
 
+    @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductoExtra> extrasUsados = new ArrayList<>();
+
     public String getTiempoTexto() {
         if (tiempoImpresionMinutos == null)
             return null;

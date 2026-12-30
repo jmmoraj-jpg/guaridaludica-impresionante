@@ -64,7 +64,9 @@ public class AdminProductoController {
                     : productoRepository.findByNombreContainingIgnoreCase(busqueda, pageable);
         });
 
-        model.addAttribute("productos", page.getContent());
+        List<Producto> productos = page.getContent();
+        model.addAttribute("productos", productos);
+        model.addAttribute("diferenciasCoste", precioAjusteService.mapaDiferencias(productos));
         Paginas.atributos(model, page);
         model.addAttribute("q", busqueda);
         model.addAttribute("extraPaginacion", Paginas.extraBusqueda(busqueda));
@@ -99,7 +101,6 @@ public class AdminProductoController {
                     : productoRepository.findWithImagenesById(form.getId())
                             .map(Producto::getImagenes).orElse(List.of());
 
-            // Reutilizamos prepararFormulario para mantener limpio el código
             prepararFormulario(model, form, existentes);
             return "admin/producto-form";
         }
@@ -144,18 +145,9 @@ public class AdminProductoController {
         }
 
         producto.setStock(nuevoStock);
-        precioAjusteService.recalcularProducto(producto);
+        productoRepository.save(producto);
 
-        redirect.addFlashAttribute("mensaje", "Stock y precio actualizados para: " + producto.getNombre());
-        return "redirect:/admin/productos";
-    }
-
-    @PostMapping("/recalcular-precios")
-    public String recalcularPrecios(RedirectAttributes redirect) {
-        int totalRecalculadas = precioAjusteService.recalcularTodosLosProductos();
-        redirect.addFlashAttribute("mensaje",
-                "Precios recalculados en " + totalRecalculadas + " " + (totalRecalculadas == 1 ? "pieza" : "piezas")
-                        + ".");
+        redirect.addFlashAttribute("mensaje", "Stock actualizado para: " + producto.getNombre());
         return "redirect:/admin/productos";
     }
 

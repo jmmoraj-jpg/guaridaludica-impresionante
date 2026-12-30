@@ -1,12 +1,14 @@
 package com.guaridaludica.guaridaimpresionante.service;
 
 import com.guaridaludica.guaridaimpresionante.model.Producto;
+import com.guaridaludica.guaridaimpresionante.model.ProductoExtra;
 import com.guaridaludica.guaridaimpresionante.model.ProductoFilamento;
-import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class PrecioAjusteService {
@@ -14,21 +16,14 @@ public class PrecioAjusteService {
     // Parámetros base alineados con la calculadora de taller
     private static final double COSTE_HORA_DEFECTO = 0.25;
     private static final double FACTOR_RIESGO_DEFECTO = 10.0; // %
-    private static final double MARGEN_DEFECTO = 100.0; // %
+    private static final double UMBRAL_AVISO_EUROS = 0.05;
 
-    private final ProductoRepository productoRepository;
-
-    public PrecioAjusteService(ProductoRepository productoRepository) {
-        this.productoRepository = productoRepository;
-    }
-
-    @Transactional
-    public void recalcularProducto(Producto producto) {
+    public double calcularCosteActual(Producto producto) {
         if (producto == null) {
-            return;
+            return 0.0;
         }
 
-        // 1. Coste de filamentos (igual que en calculadora.js)
+        // 1. Coste de filamentos
         double costeMaterial = 0.0;
         if (producto.getFilamentosUsados() != null) {
             for (ProductoFilamento pf : producto.getFilamentosUsados()) {
@@ -48,44 +43,47 @@ public class PrecioAjusteService {
         double subtotalBase = costeMaterial + costeEnergia;
         double costeRiesgo = subtotalBase * (FACTOR_RIESGO_DEFECTO / 100.0);
 
-        // 4. Coste real de producción
-        double costeTotal = subtotalBase + costeRiesgo;
+        // 4. Extras de catálogo (si la entidad Producto tiene extrasUsados)
+        double costeExtras = 0.0;
+        if (producto.getExtrasUsados() != null) {
+            for (ProductoExtra pe : producto.getExtrasUsados()) {
+                double cantidad = pe.getCantidad() != null ? pe.getCantidad() : 0.0;
+                double precioUd = (pe.getExtra() != null && pe.getExtra().getPrecioPorUnidad() != null)
+                        ? pe.getExtra().getPrecioPorUnidad().doubleValue()
+                        : 0.0;
+                costeExtras += cantidad * precioUd;
+            }
+        }
 
-        // 5. Margen de beneficio y redondeo a 0,50 € (igual que en calculadora.js)
-        double margen = producto.getMargenBeneficioAplicado() != null
-                ? producto.getMargenBeneficioAplicado()
-                : MARGEN_DEFECTO;
-
-        double precioExacto = costeTotal * (1.0 + (margen / 100.0));
-        double precioSugerido = Math.ceil(precioExacto * 2.0) / 2.0;
-
-        producto.setCosteProduccion(redondearDosDecimales(costeTotal));
-        producto.setMargenBeneficioAplicado(margen);
-        producto.setPrecioSugerido(precioSugerido);
-
-        productoRepository.saveAndFlush(producto);
+        return redondearDosDecimales(subtotalBase + costeRiesgo + costeExtras);
     }
 
-    @Transactional
-    public void recalcularPorFilamento(Long filamentoId) {
-        if (filamentoId == null) {
-            return;
+    public Double diferenciaCoste(Producto producto) {
+        if (producto == null || producto.getCosteProduccion() == null) {
+            return null;
         }
-        List<Producto> afectados = productoRepository.buscarPorFilamentoId(filamentoId);
-        for (Producto p : afectados) {
-            recalcularProducto(p);
-        }
+        double actual = calcularCosteActual(producto);
+        return redondearDosDecimales(actual - producto.getCosteProduccion());
     }
 
-    @Transactional
-    public int recalcularTodosLosProductos() {
-        List<Producto> todos = productoRepository.findAll();
-        for (Producto p : todos) {
-            recalcularProducto(p);
-        }
-        return todos.size();
+    public boolean necesitaRevision(Producto producto) {
+        Double diff = diferenciaCoste(producto);
+        return diff != null && Math.abs(diff) >= UMBRAL_AVISO_EUROS;
     }
-    
+
+    public Map<Long, Double> mapaDiferencias(List<Producto> productos) {
+        if (productos == null || productos.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, Double> diferencias = new HashMap<>();
+        for (Producto p : productos) {
+            if (p.getId() != null && necesitaRevision(p)) {
+                diferencias.put(p.getId(), diferenciaCoste(p));
+            }
+        }
+        return diferencias;
+    }
+
     private double redondearDosDecimales(double valor) {
         return Math.round(valor * 100.0) / 100.0;
     }
