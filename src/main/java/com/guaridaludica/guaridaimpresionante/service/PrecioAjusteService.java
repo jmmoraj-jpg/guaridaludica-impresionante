@@ -6,6 +6,7 @@ import com.guaridaludica.guaridaimpresionante.model.ProductoFilamento;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -14,78 +15,100 @@ import java.util.Map;
 @Service
 public class PrecioAjusteService {
 
-    // Parámetros base alineados con la calculadora de taller
-    private static final double COSTE_HORA_DEFECTO = 0.25;
-    private static final double FACTOR_RIESGO_DEFECTO = 10.0; // %
-    private static final double UMBRAL_AVISO_EUROS = 0.05;
+    // Parámetros base alineados con calculadora.js
+    private static final BigDecimal COSTE_HORA_BASE = new BigDecimal("0.10");
+    private static final BigDecimal PLUS_DESGASTE_POR_HORA = new BigDecimal("0.01");
+    private static final BigDecimal TOPE_PLUS_DESGASTE = new BigDecimal("0.15");
+    private static final BigDecimal FACTOR_RIESGO_DEFECTO = new BigDecimal("10"); // %
+    private static final BigDecimal UMBRAL_AVISO_EUROS = new BigDecimal("0.05");
 
-    public double calcularCosteActual(Producto producto) {
-        if (producto == null) {
-            return 0.0;
+    private static final BigDecimal MIL = new BigDecimal("1000");
+    private static final BigDecimal SESENTA = new BigDecimal("60");
+    private static final BigDecimal CIEN = new BigDecimal("100");
+    private static final BigDecimal PRECIO_KG_DEFECTO = new BigDecimal("20");
+
+    public BigDecimal calcularCosteHora(Integer minutos) {
+        if (minutos == null || minutos <= 0) {
+            return COSTE_HORA_BASE;
         }
-
-        // 1. Coste de filamentos
-        double costeMaterial = 0.0;
-        if (producto.getFilamentosUsados() != null) {
-            for (ProductoFilamento pf : producto.getFilamentosUsados()) {
-                double gramos = pf.getGramos() != null ? pf.getGramos() : 0.0;
-                double precioKg = (pf.getFilamento() != null && pf.getFilamento().getPrecioPorKg() != null)
-                        ? pf.getFilamento().getPrecioPorKg()
-                        : 20.0;
-                costeMaterial += (gramos / 1000.0) * precioKg;
-            }
-        }
-
-        // 2. Energía y desgaste
-        int minutos = producto.getTiempoImpresionMinutos() != null ? producto.getTiempoImpresionMinutos() : 0;
-        double costeEnergia = (minutos / 60.0) * COSTE_HORA_DEFECTO;
-
-        // 3. Riesgo / fallos sobre (material + energía)
-        double subtotalBase = costeMaterial + costeEnergia;
-        double costeRiesgo = subtotalBase * (FACTOR_RIESGO_DEFECTO / 100.0);
-
-        // 4. Extras de catálogo (si la entidad Producto tiene extrasUsados)
-        double costeExtras = 0.0;
-        if (producto.getExtrasUsados() != null) {
-            for (ProductoExtra pe : producto.getExtrasUsados()) {
-                BigDecimal cantidadBd = pe.getCantidad() != null ? pe.getCantidad() : BigDecimal.ZERO;
-                BigDecimal precioUdBd = (pe.getExtra() != null && pe.getExtra().getPrecioPorUnidad() != null)
-                        ? pe.getExtra().getPrecioPorUnidad()
-                        : BigDecimal.ZERO;
-                costeExtras += cantidadBd.multiply(precioUdBd).doubleValue();
-            }
-        }
-
-        return redondearDosDecimales(subtotalBase + costeRiesgo + costeExtras);
+        BigDecimal horas = BigDecimal.valueOf(minutos).divide(SESENTA, 6, RoundingMode.HALF_UP);
+        BigDecimal extraDesgaste = horas.multiply(PLUS_DESGASTE_POR_HORA).min(TOPE_PLUS_DESGASTE);
+        return COSTE_HORA_BASE.add(extraDesgaste).setScale(2, RoundingMode.HALF_UP);
     }
 
-    public Double diferenciaCoste(Producto producto) {
+    public BigDecimal calcularCosteActual(Producto producto) {
+        if (producto == null) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+
+        // 1. Filamentos
+        BigDecimal costeMaterial = BigDecimal.ZERO;
+        if (producto.getFilamentosUsados() != null) {
+            for (ProductoFilamento pf : producto.getFilamentosUsados()) {
+                BigDecimal gramos = pf.getGramos() != null
+                        ? BigDecimal.valueOf(pf.getGramos())
+                        : BigDecimal.ZERO;
+                BigDecimal precioKg = (pf.getFilamento() != null && pf.getFilamento().getPrecioPorKg() != null)
+                        ? BigDecimal.valueOf(pf.getFilamento().getPrecioPorKg())
+                        : PRECIO_KG_DEFECTO;
+                costeMaterial = costeMaterial.add(
+                        gramos.divide(MIL, 6, RoundingMode.HALF_UP).multiply(precioKg));
+            }
+        }
+
+        // 2. Energía y desgaste (mismo criterio que calculadora.js)
+        int minutos = producto.getTiempoImpresionMinutos() != null ? producto.getTiempoImpresionMinutos() : 0;
+        BigDecimal horas = BigDecimal.valueOf(minutos).divide(SESENTA, 6, RoundingMode.HALF_UP);
+        BigDecimal costeHora = calcularCosteHora(minutos);
+        BigDecimal costeEnergia = horas.multiply(costeHora);
+
+        // 3. Riesgo / fallos
+        BigDecimal subtotalBase = costeMaterial.add(costeEnergia);
+        BigDecimal costeRiesgo = subtotalBase
+                .multiply(FACTOR_RIESGO_DEFECTO)
+                .divide(CIEN, 6, RoundingMode.HALF_UP);
+
+        // 4. Extras de catálogo (ProductoExtra)
+        BigDecimal costeExtras = BigDecimal.ZERO;
+        if (producto.getExtrasUsados() != null) {
+            for (ProductoExtra pe : producto.getExtrasUsados()) {
+                BigDecimal cantidad = pe.getCantidad() != null ? pe.getCantidad() : BigDecimal.ZERO;
+                BigDecimal precioUd = (pe.getExtra() != null && pe.getExtra().getPrecioPorUnidad() != null)
+                        ? pe.getExtra().getPrecioPorUnidad()
+                        : BigDecimal.ZERO;
+                costeExtras = costeExtras.add(cantidad.multiply(precioUd));
+            }
+        }
+
+        return subtotalBase.add(costeRiesgo).add(costeExtras)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public BigDecimal diferenciaCoste(Producto producto) {
         if (producto == null || producto.getCosteProduccion() == null) {
             return null;
         }
-        double actual = calcularCosteActual(producto);
-        return redondearDosDecimales(actual - producto.getCosteProduccion());
+        BigDecimal actual = calcularCosteActual(producto);
+        BigDecimal guardado = BigDecimal.valueOf(producto.getCosteProduccion())
+                .setScale(2, RoundingMode.HALF_UP);
+        return actual.subtract(guardado).setScale(2, RoundingMode.HALF_UP);
     }
 
     public boolean necesitaRevision(Producto producto) {
-        Double diff = diferenciaCoste(producto);
-        return diff != null && Math.abs(diff) >= UMBRAL_AVISO_EUROS;
+        BigDecimal diff = diferenciaCoste(producto);
+        return diff != null && diff.abs().compareTo(UMBRAL_AVISO_EUROS) >= 0;
     }
 
-    public Map<Long, Double> mapaDiferencias(List<Producto> productos) {
+    public Map<Long, BigDecimal> mapaDiferencias(List<Producto> productos) {
         if (productos == null || productos.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<Long, Double> diferencias = new HashMap<>();
+        Map<Long, BigDecimal> diferencias = new HashMap<>();
         for (Producto p : productos) {
             if (p.getId() != null && necesitaRevision(p)) {
                 diferencias.put(p.getId(), diferenciaCoste(p));
             }
         }
         return diferencias;
-    }
-
-    private double redondearDosDecimales(double valor) {
-        return Math.round(valor * 100.0) / 100.0;
     }
 }

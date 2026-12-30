@@ -41,9 +41,8 @@
                                             th:data-tiempo="${p.tiempoImpresionMinutos != null ? p.tiempoImpresionMinutos : 0}"
                                             th:data-margen="${p.margenBeneficioAplicado != null ? p.margenBeneficioAplicado : 100}"
                                             th:data-extras="${p.extras != null ? p.extras : 0}"
-                                            th:data-filamentos="${#aggregates.sum(p.filamentosUsados.![gramos]) != null ? 
-#strings.listJoin(p.filamentosUsados.![filamento.id + ':' + gramos + ':' + (filamento.precioPorKg != null ? filamento.precioPorKg : 20)], ',') : ''}"
-                                            th:data-extras-detalle="${!#lists.isEmpty(p.extrasUsados) ? #strings.listJoin(p.extrasUsados.![extra.id + ':' + cantidad + ':' + extra.precioPorUnidad], ',') : ''}">
+                                            th:data-filamentos="${!#lists.isEmpty(p.filamentosUsados) ? #strings.listJoin(p.filamentosUsados.![(filamento != null ? filamento.id : '') + ':' + #numbers.formatDecimal(gramos != null ? gramos : 0, 1, 'POINT', 2, 'POINT') + ':' + #numbers.formatDecimal((filamento != null && filamento.precioPorKg != null) ? filamento.precioPorKg : 20, 1, 'POINT', 2, 'POINT')], ',') : ''}"
+                                            th:data-extras-detalle="${!#lists.isEmpty(p.extrasUsados) ? #strings.listJoin(p.extrasUsados.![extra.id + ':' + #numbers.formatDecimal(cantidad, 1, 'POINT', 3, 'POINT') + ':' + #numbers.formatDecimal(extra.precioPorUnidad, 1, 'POINT', 4, 'POINT')], ',') : ''}">
                                             Torre de dados
                                         </option>
                                     </select>
@@ -70,10 +69,9 @@
                                             <label class="form-label small text-muted mb-1">Filamento</label>
                                             <select class="form-select form-select-sm select-filamento">
                                                 <option value="" data-precio="20" disabled selected>-- Selecciona un
-                                                    filamento
-                                                    --</option>
+                                                    filamento --</option>
                                                 <option th:each="f : ${filamentos}" th:value="${f.id}"
-                                                    th:text="${f.nombre} + (${f.precioPorKg != null} ? ' (' + ${#numbers.formatDecimal(f.precioPorKg, 1, 2)} + ' €/kg)' : '')"
+                                                    th:text="${f.nombre} + (${f.precioPorKg != null} ? ' (' + ${#numbers.formatDecimal(f.precioPorKg, 1, 'POINT', 2, 'POINT')} + ' €/kg)' : '')"
                                                     th:data-precio="${f.precioPorKg != null ? f.precioPorKg : 20}">
                                                     PLA Negro
                                                 </option>
@@ -113,8 +111,8 @@
                                 <div class="col-md-4">
                                     <label for="costeHora" class="form-label">Luz + desgaste (€/h)</label>
                                     <input type="number" id="costeHora" class="form-control" min="0" step="0.01"
-                                        value="0.05">
-                                    <div class="form-text">~0,10 €/h (200 W · ~0,272 €/kWh factura).</div>
+                                        value="0.10">
+                                    <div class="form-text">~0,10 €/h base + desgaste progresivo.</div>
                                 </div>
 
                                 <div class="col-md-4">
@@ -132,12 +130,6 @@
                                     <div class="form-text">100% = duplicar el coste base.</div>
                                 </div>
 
-                                <!-- <div class="col-12">
-                                    <label for="extras" class="form-label">Extras manuales (€) <span
-                                            class="text-muted fw-normal">(imanes, postprocesado,
-                                            pintura...)</span></label>
-                                    <input type="number" id="extras" class="form-control" min="0" step="0.5" value="0">
-                                </div> -->
                                 <div class="col-12">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <label class="form-label fw-semibold mb-0">Extras / herrajes del
@@ -156,7 +148,7 @@
                                                         <option value="" data-precio="0" selected>-- Sin extra / manual
                                                             --</option>
                                                         <option th:each="e : ${extrasCatalogo}" th:value="${e.id}"
-                                                            th:text="${e.nombre} + ' (' + ${#numbers.formatDecimal(e.precioPorUnidad, 1, 4)} + ' €/' + ${e.unidadMedida} + ')'"
+                                                            th:text="${e.nombre} + ' (' + ${#numbers.formatDecimal(e.precioPorUnidad, 1, 'POINT', 4, 'POINT')} + ' €/' + ${e.unidadMedida} + ')'"
                                                             th:data-precio="${e.precioPorUnidad}">
                                                         </option>
                                                     </select>
@@ -165,7 +157,7 @@
                                                     <label class="form-label small text-muted mb-1">Cant.</label>
                                                     <input type="number"
                                                         class="form-control form-control-sm input-extra-cant" min="0"
-                                                        step="1" value="0">
+                                                        step="0.001" value="0">
                                                 </div>
                                                 <div class="col-5 col-md-3">
                                                     <label class="form-label small text-muted mb-1">€/ud</label>
@@ -194,8 +186,7 @@
                                 <ul class="list-group list-group-flush mb-3">
                                     <li class="list-group-item d-flex justify-content-between px-0">
                                         <span class="text-secondary">Filamento total (<span
-                                                id="resGramosTotales">50</span>
-                                            g):</span>
+                                                id="resGramosTotales">50</span> g):</span>
                                         <strong id="resMaterial">1,00 €</strong>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between px-0">

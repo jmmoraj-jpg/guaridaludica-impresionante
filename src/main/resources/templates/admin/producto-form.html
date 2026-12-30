@@ -38,7 +38,7 @@
                             <input type="search" id="buscarCategorias" class="form-control mb-2"
                                 placeholder="Buscar categoría…" autocomplete="off"
                                 th:if="${!todasCategorias.isEmpty()}">
-                            <div class="lista-categorias" id="listaCategoriasForm">
+                            <div class="lista-categorias" id="listaCategoriasForm">sa
                                 <div class="form-check" th:each="c : ${todasCategorias}">
                                     <input type="checkbox" class="form-check-input" th:id="${'cat-' + c.id}"
                                         name="categoriaIds" th:value="${c.id}"
