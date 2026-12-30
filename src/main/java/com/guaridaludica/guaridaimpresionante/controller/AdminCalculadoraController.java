@@ -1,5 +1,6 @@
 package com.guaridaludica.guaridaimpresionante.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,49 +62,49 @@ public class AdminCalculadoraController {
     }
 
     @PostMapping("/guardar-calculo")
-    @Transactional
-    public String guardarCalculo(@RequestParam("productoId") Long productoId,
-            @RequestParam("costeProduccion") Double costeProduccion,
-            @RequestParam("margenBeneficio") Double margenBeneficio,
-            @RequestParam("precioSugerido") Double precioSugerido,
-            @RequestParam(name = "extras", required = false, defaultValue = "0.0") Double extras,
-            @RequestParam(name = "extraIds", required = false) List<Long> extraIds,
-            @RequestParam(name = "extraCantidades", required = false) List<Double> extraCantidades,
-            RedirectAttributes redirectAttributes) {
+@Transactional
+public String guardarCalculo(@RequestParam("productoId") Long productoId,
+        @RequestParam("costeProduccion") Double costeProduccion,
+        @RequestParam("margenBeneficio") Double margenBeneficio,
+        @RequestParam("precioSugerido") Double precioSugerido,
+        @RequestParam(name = "extras", required = false, defaultValue = "0.0") Double extras,
+        @RequestParam(name = "extraIds", required = false) List<Long> extraIds,
+        @RequestParam(name = "extraCantidades", required = false) List<BigDecimal> extraCantidades,
+        RedirectAttributes redirectAttributes) {
 
-        Optional<Producto> productoOpt = productoRepository.findById(productoId);
-        if (productoOpt.isEmpty()) {
-            redirectAttributes.addFlashAttribute("error", "No se encontró la pieza seleccionada.");
-            return "redirect:/admin/calculadora";
-        }
+    Optional<Producto> productoOpt = productoRepository.findById(productoId);
+    if (productoOpt.isEmpty()) {
+        redirectAttributes.addFlashAttribute("error", "No se encontró la pieza seleccionada.");
+        return "redirect:/admin/calculadora";
+    }
 
-        Producto producto = productoOpt.get();
-        producto.setCosteProduccion(costeProduccion);
-        producto.setMargenBeneficioAplicado(margenBeneficio);
-        producto.setPrecioSugerido(precioSugerido);
-        producto.setExtras(extras);
+    Producto producto = productoOpt.get();
+    producto.setCosteProduccion(costeProduccion);
+    producto.setMargenBeneficioAplicado(margenBeneficio);
+    producto.setPrecioSugerido(precioSugerido);
+    producto.setExtras(extras);
 
-        producto.getExtrasUsados().clear();
-        if (extraIds != null && extraCantidades != null) {
-            int n = Math.min(extraIds.size(), extraCantidades.size());
-            for (int i = 0; i < n; i++) {
-                Long idExtra = extraIds.get(i);
-                Double cant = extraCantidades.get(i);
-                if (idExtra != null && cant != null && cant > 0) {
-                    extraRepository.findById(idExtra).ifPresent(extra -> {
-                        ProductoExtra pe = new ProductoExtra();
-                        pe.setProducto(producto);
-                        pe.setExtra(extra);
-                        pe.setCantidad(cant);
-                        producto.getExtrasUsados().add(pe);
-                    });
-                }
+    producto.getExtrasUsados().clear();
+    if (extraIds != null && extraCantidades != null) {
+        int n = Math.min(extraIds.size(), extraCantidades.size());
+        for (int i = 0; i < n; i++) {
+            Long idExtra = extraIds.get(i);
+            BigDecimal cant = extraCantidades.get(i);
+            if (idExtra != null && cant != null && cant.compareTo(BigDecimal.ZERO) > 0) {
+                extraRepository.findById(idExtra).ifPresent(extra -> {
+                    ProductoExtra pe = new ProductoExtra();
+                    pe.setProducto(producto);
+                    pe.setExtra(extra);
+                    pe.setCantidad(cant);
+                    producto.getExtrasUsados().add(pe);
+                });
             }
         }
-
-        productoRepository.save(producto);
-        redirectAttributes.addFlashAttribute("exito",
-                "¡Cálculo y extras guardados en '" + producto.getNombre() + "'!");
-        return "redirect:/admin/calculadora?productoId=" + productoId;
     }
+
+    productoRepository.save(producto);
+    redirectAttributes.addFlashAttribute("exito",
+            "¡Cálculo y extras guardados en '" + producto.getNombre() + "'!");
+    return "redirect:/admin/calculadora?productoId=" + productoId;
+}
 }

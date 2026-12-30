@@ -1,6 +1,8 @@
 package com.guaridaludica.guaridaimpresionante.model;
 
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -31,6 +33,6 @@ public class ProductoExtra {
     @JoinColumn(name = "extra_id", nullable = false)
     private Extra extra;
 
-    @Column(nullable = false)
-    private Double cantidad = 1.0;
+    @Column(nullable = false, precision = 10, scale = 3) // ajusta escala si usas más decimales
+    private BigDecimal cantidad = BigDecimal.ONE;
 }

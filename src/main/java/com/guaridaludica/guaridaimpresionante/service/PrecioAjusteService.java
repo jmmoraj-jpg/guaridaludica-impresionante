@@ -5,6 +5,7 @@ import com.guaridaludica.guaridaimpresionante.model.ProductoExtra;
 import com.guaridaludica.guaridaimpresionante.model.ProductoFilamento;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -47,11 +48,11 @@ public class PrecioAjusteService {
         double costeExtras = 0.0;
         if (producto.getExtrasUsados() != null) {
             for (ProductoExtra pe : producto.getExtrasUsados()) {
-                double cantidad = pe.getCantidad() != null ? pe.getCantidad() : 0.0;
-                double precioUd = (pe.getExtra() != null && pe.getExtra().getPrecioPorUnidad() != null)
-                        ? pe.getExtra().getPrecioPorUnidad().doubleValue()
-                        : 0.0;
-                costeExtras += cantidad * precioUd;
+                BigDecimal cantidadBd = pe.getCantidad() != null ? pe.getCantidad() : BigDecimal.ZERO;
+                BigDecimal precioUdBd = (pe.getExtra() != null && pe.getExtra().getPrecioPorUnidad() != null)
+                        ? pe.getExtra().getPrecioPorUnidad()
+                        : BigDecimal.ZERO;
+                costeExtras += cantidadBd.multiply(precioUdBd).doubleValue();
             }
         }
 
