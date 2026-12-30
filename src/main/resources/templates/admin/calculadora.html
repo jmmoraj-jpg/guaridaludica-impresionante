@@ -24,9 +24,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                 </div>
 
-                <div class="row g-4">
+                <div class="row g-4 align-items-start">
                     <!-- Columna izquierda: Datos de la impresión -->
-                    <div class="col-xl-7">
+                    <div class="col-lg-7 min-w-0">
                         <div class="auth-card">
                             <h5 class="mb-3">1. Datos de la pieza y material</h5>
 
@@ -157,13 +157,13 @@
                                                     <label class="form-label small text-muted mb-1">Cant.</label>
                                                     <input type="number"
                                                         class="form-control form-control-sm input-extra-cant" min="0"
-                                                        step="0.001" value="0">
+                                                        step="1" value="0">
                                                 </div>
                                                 <div class="col-5 col-md-3">
                                                     <label class="form-label small text-muted mb-1">€/ud</label>
                                                     <input type="number"
                                                         class="form-control form-control-sm input-extra-precio" min="0"
-                                                        step="0.0001" value="0">
+                                                        step="0.01" value="0">
                                                 </div>
                                                 <div class="col-2 col-md-1 text-end">
                                                     <button type="button"
@@ -178,15 +178,15 @@
                     </div>
 
                     <!-- Columna derecha: Resumen y desglose en vivo -->
-                    <div class="col-xl-5">
-                        <div class="auth-card h-100 d-flex flex-column justify-content-between">
+                    <div class="col-lg-5 min-w-0">
+                        <div class="auth-card d-flex flex-column justify-content-between position-sticky" style="top: 1rem;">
                             <div>
                                 <h5 class="mb-3">Desglose de fabricación</h5>
 
                                 <ul class="list-group list-group-flush mb-3">
                                     <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-secondary">Filamento total (<span
-                                                id="resGramosTotales">50</span> g):</span>
+                                        <span class="text-secondary">Filamento total (<span id="resGramosTotales">50</span>
+                                            g):</span>
                                         <strong id="resMaterial">1,00 €</strong>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between px-0">
@@ -226,8 +226,8 @@
                                 </div>
                             </div>
 
-                            <form th:action="@{/admin/calculadora/guardar-calculo}" method="post"
-                                id="formGuardarCalculo" class="mt-4">
+                            <form th:action="@{/admin/calculadora/guardar-calculo}" method="post" id="formGuardarCalculo"
+                                class="mt-4">
                                 <input type="hidden" id="inputProductoId" name="productoId" value="">
                                 <input type="hidden" id="inputCosteProduccion" name="costeProduccion" value="">
                                 <input type="hidden" id="inputMargenBeneficio" name="margenBeneficio" value="">

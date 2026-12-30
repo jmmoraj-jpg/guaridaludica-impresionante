@@ -146,11 +146,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="col-5 col-md-2">
                     <label class="form-label small text-muted mb-1">Cant.</label>
-                    <input type="number" class="form-control form-control-sm input-extra-cant" min="0" step="0.001" value="${cantidad}">
+                    <input type="number" class="form-control form-control-sm input-extra-cant" min="0" step="1" value="${cantidad}">
                 </div>
                 <div class="col-5 col-md-3">
                     <label class="form-label small text-muted mb-1">€/ud</label>
-                    <input type="number" class="form-control form-control-sm input-extra-precio" min="0" step="0.0001" value="${precioUd}">
+                    <input type="number" class="form-control form-control-sm input-extra-precio" min="0" step="0.01" value="${precioUd}">
                 </div>
                 <div class="col-2 col-md-1 text-end">
                     <button type="button" class="btn btn-sm btn-outline-danger btn-quitar-extra ${mostrarQuitar ? "" : "d-none"}" title="Quitar extra">✕</button>
