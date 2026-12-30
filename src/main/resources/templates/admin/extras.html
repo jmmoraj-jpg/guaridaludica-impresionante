@@ -24,15 +24,18 @@
                     class="card p-3 mb-4 border-0 shadow-sm">
                     <input type="hidden" th:field="*{id}" />
                     <div class="row g-2 align-items-end">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <label class="form-label small fw-semibold">Nombre</label>
-                            <input type="text" th:field="*{nombre}" class="form-control"
-                                placeholder="Ej. Kit LED USB, Imán neodimio 8x3mm" required>
+                            <input type="text" th:field="*{nombre}" class="form-control" required>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Precio unidad (€)</label>
-                            <input type="number" th:field="*{precioPorUnidad}" class="form-control" step="0.01" min="0"
-                                placeholder="0.35" required>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Precio pack (€)</label>
+                            <input type="number" th:field="*{precioPack}" class="form-control" step="0.01" min="0"
+                                required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Uds. / pack</label>
+                            <input type="number" th:field="*{unidadesPack}" class="form-control" min="1" required>
                         </div>
                         <div class="col-md-2">
                             <div class="form-check mb-2">

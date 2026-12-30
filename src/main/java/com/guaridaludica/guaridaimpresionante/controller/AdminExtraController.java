@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @Controller
 @RequestMapping("/admin/extras")
@@ -47,9 +48,36 @@ public class AdminExtraController {
             return "redirect:/admin/extras";
         }
 
-        BigDecimal precio = form.getPrecioPorUnidad() != null ? form.getPrecioPorUnidad() : BigDecimal.ZERO;
-        if (precio.compareTo(BigDecimal.ZERO) < 0) {
-            precio = BigDecimal.ZERO;
+        int unidades = (form.getUnidadesPack() != null && form.getUnidadesPack() > 0)
+                ? form.getUnidadesPack()
+                : 1;
+
+        String unidadMedida = (form.getUnidadMedida() != null && !form.getUnidadMedida().isBlank())
+                ? form.getUnidadMedida().trim()
+                : "ud";
+
+        BigDecimal precioPack = form.getPrecioPack();
+        BigDecimal precioUnidad = form.getPrecioPorUnidad();
+
+        if (precioPack != null && precioPack.compareTo(BigDecimal.ZERO) < 0) {
+            precioPack = BigDecimal.ZERO;
+        }
+        if (precioUnidad != null && precioUnidad.compareTo(BigDecimal.ZERO) < 0) {
+            precioUnidad = BigDecimal.ZERO;
+        }
+
+        if (precioPack != null && precioPack.compareTo(BigDecimal.ZERO) > 0) {
+            // Compra por pack -> calcula precio por unidad
+            precioUnidad = precioPack.divide(
+                    BigDecimal.valueOf(unidades), 4, RoundingMode.HALF_UP);
+        } else if (precioUnidad != null && precioUnidad.compareTo(BigDecimal.ZERO) > 0) {
+            // Compra suelta (o precio unitario directo) -> calcula precioPack para cumplir
+            // NOT NULL
+            precioPack = precioUnidad.multiply(BigDecimal.valueOf(unidades));
+        } else {
+            // Ambos nulos o 0: si venían a 0 explícitamente, evita null en BD
+            precioPack = (precioPack != null) ? precioPack : BigDecimal.ZERO;
+            precioUnidad = (precioUnidad != null) ? precioUnidad : BigDecimal.ZERO;
         }
 
         Extra extra = (form.getId() != null)
@@ -57,7 +85,10 @@ public class AdminExtraController {
                 : new Extra();
 
         extra.setNombre(nombre);
-        extra.setPrecioPorUnidad(precio);
+        extra.setUnidadesPack(unidades);
+        extra.setUnidadMedida(unidadMedida);
+        extra.setPrecioPack(precioPack);
+        extra.setPrecioPorUnidad(precioUnidad);
         extra.setActivo(form.isActivo());
 
         extraRepository.save(extra);
