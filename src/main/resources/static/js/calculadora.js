@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const GRAMOS_FILA_NUEVA_DEFECTO = 15;
     const GRAMOS_INICIAL_DEFECTO = 50;
     const MARGEN_DEFECTO = 100;
+    const MANIPULACION_DEFECTO = 0;
     const REDONDEO_PASO_EUROS = 0.5;
     const COSTE_HORA_DEFECTO = 0.10; // Base luz + desgaste inicial (€/h)
     const PLUS_DESGASTE_POR_HORA = 0.01; // Incremento €/h por cada hora de impresión
@@ -22,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputCosteHora = document.getElementById("costeHora");
     const inputFactorRiesgo = document.getElementById("factorRiesgo");
     const inputMargen = document.getElementById("margenBeneficio");
-    const inputExtras = document.getElementById("extras");
+    const inputManipulacion = document.getElementById("costeManipulacion");
     const checkRedondear = document.getElementById("redondear");
 
     const textoHoras = document.getElementById("textoHoras");
@@ -31,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const resEnergia = document.getElementById("resEnergia");
     const resRiesgo = document.getElementById("resRiesgo");
     const resExtras = document.getElementById("resExtras");
+    const resManipulacion = document.getElementById("resManipulacion");
     const resCosteTotal = document.getElementById("resCosteTotal");
     const resPrecioExacto = document.getElementById("resPrecioExacto");
     const resPrecioFinal = document.getElementById("resPrecioFinal");
@@ -43,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputMargenBeneficio = document.getElementById("inputMargenBeneficio");
     const inputPrecioSugerido = document.getElementById("inputPrecioSugerido");
     const inputExtrasGuardado = document.getElementById("inputExtrasGuardado");
+    const inputManipulacionGuardado = document.getElementById("inputCosteManipulacion");
     const btnGuardarCalculo = document.getElementById("btnGuardarCalculo");
 
     // Guardamos las opciones HTML iniciales antes de alterar el DOM
@@ -54,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectExtraInicial = listaExtras ? listaExtras.querySelector(".select-extra") : null;
     const opcionesExtrasHtml = selectExtraInicial
         ? selectExtraInicial.innerHTML
-        : `<option value="" data-precio="0" selected>-- Sin extra / manual --</option>`;
+        : `<option value="" data-precio="0" selected>-- Sin extra --</option>`;
 
     function parseNumero(valor, defecto = 0) {
         if (valor === null || valor === undefined || valor === "") return defecto;
@@ -243,9 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const costeHora = Math.max(0, parseNumero(inputCosteHora?.value, COSTE_HORA_DEFECTO));
         const factorRiesgo = Math.max(0, parseNumero(inputFactorRiesgo?.value, FACTOR_RIESGO_DEFECTO));
         const margen = Math.max(0, parseNumero(inputMargen?.value, MARGEN_DEFECTO));
-        const extrasManuales = Math.max(0, parseNumero(inputExtras?.value, 0));
-        const extrasCatalogo = calcularCosteExtrasCatalogo();
-        const extras = extrasCatalogo + extrasManuales;
+        const extras = calcularCosteExtrasCatalogo();
         const manipulacion = Math.max(0, parseNumero(inputManipulacion?.value, MANIPULACION_DEFECTO));
 
         actualizarTextoHoras(minutos);
@@ -404,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!selectPieza.value) {
             inputMargen.value = MARGEN_DEFECTO;
-            if (inputExtras) inputExtras.value = 0;
+            if (inputManipulacion) inputManipulacion.value = MANIPULACION_DEFECTO.toFixed(2);
             resetearFilamentosPorDefecto(GRAMOS_INICIAL_DEFECTO);
             resetearExtrasPorDefecto();
             aplicarCosteHoraAutomatico();
@@ -418,6 +419,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const margenGuardado = parseNumero(opcion.dataset.margen, MARGEN_DEFECTO);
         inputMargen.value = margenGuardado;
+
+        const manipulacionGuardada = Math.max(0, parseNumero(opcion.dataset.manipulacion, MANIPULACION_DEFECTO));
+        if (inputManipulacion) {
+            inputManipulacion.value = manipulacionGuardada.toFixed(2);
+        }
 
         // Filamentos guardados de la pieza
         const filamentosData = opcion.dataset.filamentos;
@@ -441,32 +447,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Extras guardados de la pieza
         const extrasDetalle = opcion.dataset.extrasDetalle;
-        const extrasTotalGuardado = parseNumero(opcion.dataset.extras, 0);
-
         if (listaExtras && extrasDetalle && extrasDetalle.trim() !== "") {
             listaExtras.innerHTML = "";
             const items = extrasDetalle.split(",");
             const mostrarQuitar = items.length > 1;
-            let sumaDetalle = 0;
 
             items.forEach((item) => {
                 const [extraId, cant, precioUd] = item.split(":");
-                const cantidadNum = parseNumero(cant, 0);
-                const precioNum = parseNumero(precioUd, 0);
-                sumaDetalle += cantidadNum * precioNum;
-                renderizarFilaExtra(extraId || "", cantidadNum, precioNum, mostrarQuitar);
+                renderizarFilaExtra(
+                    extraId || "",
+                    parseNumero(cant, 0),
+                    parseNumero(precioUd, 0),
+                    mostrarQuitar
+                );
             });
             actualizarBotonesQuitar(listaExtras, ".fila-extra", ".btn-quitar-extra");
-
-            if (inputExtras) {
-                const remanenteManual = extrasTotalGuardado - sumaDetalle;
-                inputExtras.value = remanenteManual > 0.005 ? remanenteManual.toFixed(2) : 0;
-            }
         } else {
             resetearExtrasPorDefecto();
-            if (inputExtras) {
-                inputExtras.value = extrasTotalGuardado;
-            }
         }
 
         calcular();
@@ -478,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
         calcular();
     });
 
-    [inputCosteHora, inputFactorRiesgo, inputMargen, inputExtras, checkRedondear]
+    [inputCosteHora, inputFactorRiesgo, inputMargen, inputManipulacion, checkRedondear]
         .filter(Boolean)
         .forEach((el) => {
             el.addEventListener("input", calcular);
