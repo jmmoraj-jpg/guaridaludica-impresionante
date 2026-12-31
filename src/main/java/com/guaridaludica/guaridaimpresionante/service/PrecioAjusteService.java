@@ -80,7 +80,15 @@ public class PrecioAjusteService {
             }
         }
 
-        return subtotalBase.add(costeRiesgo).add(costeExtras)
+        // 5. Manipulación / montaje (fuera del colchón de fallos)
+        BigDecimal costeManipulacion = producto.getCosteManipulacion() != null
+                ? producto.getCosteManipulacion().max(BigDecimal.ZERO)
+                : BigDecimal.ZERO;
+
+        return subtotalBase
+                .add(costeRiesgo)
+                .add(costeExtras)
+                .add(costeManipulacion)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 

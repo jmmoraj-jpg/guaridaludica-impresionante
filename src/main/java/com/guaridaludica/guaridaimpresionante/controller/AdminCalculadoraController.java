@@ -73,6 +73,7 @@ public class AdminCalculadoraController {
             @RequestParam(name = "extras", required = false, defaultValue = "0.0") Double extras,
             @RequestParam(name = "extraIds", required = false) List<Long> extraIds,
             @RequestParam(name = "extraCantidades", required = false) List<BigDecimal> extraCantidades,
+            @RequestParam(name = "costeManipulacion", required = false) BigDecimal costeManipulacion,
             RedirectAttributes redirectAttributes) {
 
         Optional<Producto> productoOpt = productoRepository.findById(productoId);
@@ -86,6 +87,10 @@ public class AdminCalculadoraController {
         producto.setMargenBeneficioAplicado(margenBeneficio != null ? Math.max(0.0, margenBeneficio) : 0.0);
         producto.setPrecioSugerido(precioSugerido != null ? Math.max(0.0, precioSugerido) : 0.0);
         producto.setExtras(extras != null ? Math.max(0.0, extras) : 0.0);
+        BigDecimal manipulacionLimpia = (costeManipulacion != null && costeManipulacion.compareTo(BigDecimal.ZERO) >= 0)
+                ? costeManipulacion.setScale(4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        producto.setCosteManipulacion(manipulacionLimpia);
 
         Map<Long, BigDecimal> cantidadesPorExtra = new LinkedHashMap<>();
         if (extraIds != null && extraCantidades != null) {

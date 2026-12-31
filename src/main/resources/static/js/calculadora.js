@@ -246,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const extrasManuales = Math.max(0, parseNumero(inputExtras?.value, 0));
         const extrasCatalogo = calcularCosteExtrasCatalogo();
         const extras = extrasCatalogo + extrasManuales;
+        const manipulacion = Math.max(0, parseNumero(inputManipulacion?.value, MANIPULACION_DEFECTO));
 
         actualizarTextoHoras(minutos);
 
@@ -265,12 +266,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const horas = minutos / 60;
         const costeEnergia = horas * costeHora;
 
-        // 3. Riesgo / fallos
+        // 3. Riesgo / fallos (solo sobre material + energía)
         const subtotalBase = costeMaterial + costeEnergia;
         const costeRiesgo = subtotalBase * (factorRiesgo / 100);
 
         // 4. Coste real total (sin redondear al alza)
-        const costeTotal = subtotalBase + costeRiesgo + extras;
+        const costeTotal = subtotalBase + costeRiesgo + extras + manipulacion;
 
         // 5. Precio con margen
         const precioExacto = costeTotal * (1 + margen / 100);
@@ -288,6 +289,9 @@ document.addEventListener("DOMContentLoaded", () => {
         resEnergia.textContent = formatearEuros(costeEnergia);
         resRiesgo.textContent = formatearEuros(costeRiesgo);
         resExtras.textContent = formatearEuros(extras);
+        if (resManipulacion) {
+            resManipulacion.textContent = formatearEuros(manipulacion);
+        }
         resCosteTotal.textContent = formatearEuros(costeTotal);
         resPrecioExacto.textContent = formatearEuros(precioExacto);
         resPrecioFinal.textContent = formatearEuros(precioFinal);
@@ -301,6 +305,9 @@ document.addEventListener("DOMContentLoaded", () => {
             inputPrecioSugerido.value = precioFinal.toFixed(2);
             if (inputExtrasGuardado) {
                 inputExtrasGuardado.value = extras.toFixed(4);
+            }
+            if (inputManipulacionGuardado) {
+                inputManipulacionGuardado.value = manipulacion.toFixed(4);
             }
 
             if (btnGuardarCalculo) {

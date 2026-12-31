@@ -1,5 +1,6 @@
 package com.guaridaludica.guaridaimpresionante.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -82,6 +83,10 @@ public class Producto {
 
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductoExtra> extrasUsados = new ArrayList<>();
+
+    @DecimalMin(value = "0.0", message = "No puede ser negativo")
+    @Column(name = "coste_manipulacion", precision = 10, scale = 4)
+    private BigDecimal costeManipulacion;
 
     public String getTiempoTexto() {
         if (tiempoImpresionMinutos == null)
