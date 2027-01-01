@@ -126,13 +126,13 @@ public class AdminFilamentoController {
         return "admin/filamentos";
     }
 
-    @PostMapping("/{id}/recalcular")
-    public String recalcular(@PathVariable Long id, RedirectAttributes redirect) {
-        int total = filamentoService.recalcularPiezasAfectadas(id);
-        redirect.addFlashAttribute("mensaje",
-                "Recalculadas " + total + " piezas vinculadas al filamento.");
-        return "redirect:/admin/filamentos/" + id + "/editar";
-    }
+    // @PostMapping("/{id}/recalcular")
+    // public String recalcular(@PathVariable Long id, RedirectAttributes redirect) {
+    //     int total = filamentoService.recalcularPiezasAfectadas(id);
+    //     redirect.addFlashAttribute("mensaje",
+    //             "Recalculadas " + total + " piezas vinculadas al filamento.");
+    //     return "redirect:/admin/filamentos/" + id + "/editar";
+    // }
 
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("form") FilamentoForm form,

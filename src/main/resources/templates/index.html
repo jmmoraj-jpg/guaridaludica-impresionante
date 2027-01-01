@@ -130,54 +130,7 @@
         ↑
     </button>
 
-    <!-- Por qué existe el taller y en qué te puede encajar -->
-    <section class="container my-4" id="por-que-la-guarida" aria-label="Sobre el proyecto y utilidad">
-        <div class="p-4 rounded-4 border bg-white shadow-sm">
-            <div class="row g-4 align-items-center">
-                <div class="col-lg-5">
-                    <span class="badge rounded-pill mb-2" style="background: var(--menta-claro); color: #0f5a43;">
-                        Taller 3D sin ánimo de lucro
-                    </span>
-                    <h5 class="fw-bold mb-2">Piezas hechas a medida para problemas reales</h5>
-                    <p class="text-muted small mb-0">
-                        Imprimo por encargo para cubrir filamento y mantenimiento de la impresora,
-                        acordando el detalle y la aportación en el chat. A veces lo que necesitas no
-                        está en una tienda estándar: aquí puedes pedir una pieza existente o
-                        proponer la tuya.
-                    </p>
-                </div>
-                <div class="col-lg-7">
-                    <div class="row row-cols-1 row-cols-sm-3 g-3">
-                        <div class="col">
-                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
-                                <div class="fs-5 mb-1" aria-hidden="true">🧩</div>
-                                <div class="fw-semibold small mb-1">Apaños y soportes</div>
-                                <p class="text-muted small mb-0">Piezas prácticas para escritorio,
-                                    mandos, cables o almacenaje.</p>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
-                                <div class="fs-5 mb-1" aria-hidden="true">🎲</div>
-                                <div class="fw-semibold small mb-1">Mesa, hobby y regalos</div>
-                                <p class="text-muted small mb-0">Accesorios, organizadores o
-                                    detalles pensados para jugar y regalar.</p>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
-                                <div class="fs-5 mb-1" aria-hidden="true">✨</div>
-                                <div class="fw-semibold small mb-1">Tu propia idea</div>
-                                <p class="text-muted small mb-0">Si tienes un enlace o una idea en
-                                    mente, la revisamos y vemos viabilidad.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
+    
     <!-- Banner clickable para proponer una pieza nueva -->
     <section class="container my-4" id="proponer-idea">
         <a sec:authorize="!isAuthenticated()" th:href="@{/registro}"
@@ -266,6 +219,54 @@
                             </div>
                             <p th:if="${filamentos == null or filamentos.empty}" class="text-muted small mb-0">
                                 Actualizando inventario de filamentos...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Por qué existe el taller y en qué te puede encajar -->
+    <section class="container my-4" id="por-que-la-guarida" aria-label="Sobre el proyecto y utilidad">
+        <div class="p-4 rounded-4 border bg-white shadow-sm">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <span class="badge rounded-pill mb-2" style="background: var(--menta-claro); color: #0f5a43;">
+                        Taller 3D sin ánimo de lucro
+                    </span>
+                    <h5 class="fw-bold mb-2">Piezas hechas a medida para problemas reales</h5>
+                    <p class="text-muted small mb-0">
+                        Imprimo por encargo para cubrir filamento y mantenimiento de la impresora,
+                        acordando el detalle y la aportación en el chat. A veces lo que necesitas no
+                        está en una tienda estándar: aquí puedes pedir una pieza existente o
+                        proponer la tuya.
+                    </p>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row row-cols-1 row-cols-sm-3 g-3">
+                        <div class="col">
+                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
+                                <div class="fs-5 mb-1" aria-hidden="true">🧩</div>
+                                <div class="fw-semibold small mb-1">Apaños y soportes</div>
+                                <p class="text-muted small mb-0">Piezas prácticas para escritorio,
+                                    mandos, cables o almacenaje.</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
+                                <div class="fs-5 mb-1" aria-hidden="true">🎲</div>
+                                <div class="fw-semibold small mb-1">Mesa, hobby y regalos</div>
+                                <p class="text-muted small mb-0">Accesorios, organizadores o
+                                    detalles pensados para jugar y regalar.</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="p-3 rounded-3 h-100 border" style="background: var(--crema-2);">
+                                <div class="fs-5 mb-1" aria-hidden="true">✨</div>
+                                <div class="fw-semibold small mb-1">Tu propia idea</div>
+                                <p class="text-muted small mb-0">Si tienes un enlace o una idea en
+                                    mente, la revisamos y vemos viabilidad.</p>
+                            </div>
                         </div>
                     </div>
                 </div>

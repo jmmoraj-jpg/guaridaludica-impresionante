@@ -158,11 +158,11 @@
                             <div class="text-secondary small">Piezas que usan este filamento en su cálculo de material.
                             </div>
                         </div>
-                        <form th:action="@{/admin/filamentos/{id}/recalcular(id=${filamentoSeleccionado.id})}"
+                        <!-- <form th:action="@{/admin/filamentos/{id}/recalcular(id=${filamentoSeleccionado.id})}"
                             method="post">
                             <button type="submit" class="btn btn-sm btn-pill btn-menta">Recalcular piezas
                                 afectadas</button>
-                        </form>
+                        </form> -->
                     </div>
 
                     <div th:if="${#lists.isEmpty(piezasAfectadas)}" class="text-secondary small">
