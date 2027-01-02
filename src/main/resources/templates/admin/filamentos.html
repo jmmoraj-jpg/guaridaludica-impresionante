@@ -297,7 +297,7 @@
                                     <td class="text-nowrap small">
                                         <span th:if="${h.tipoMovimiento == 'MERMA_PRUEBA'}"
                                             class="text-danger fw-semibold"
-                                            th:text="'-' + ${#numbers.formatDecimal(h.gramos != null ? h.gramos : 0.0, 1, 'POINT', 1, 'POINT')} + ' g'">
+                                            th:text="'-' + ${#numbers.formatDecimal(h.gramos != null ? h.gramos : 0.0, 1, 'POINT', 2, 'POINT')} + ' g'">
                                             -25.0 g
                                         </span>
                                         <span th:unless="${h.tipoMovimiento == 'MERMA_PRUEBA'}">
