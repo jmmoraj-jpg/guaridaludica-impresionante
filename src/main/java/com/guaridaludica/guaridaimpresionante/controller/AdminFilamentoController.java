@@ -139,6 +139,8 @@ public class AdminFilamentoController {
         Paginas.atributos(model, page);
         model.addAttribute("q", busqueda);
         model.addAttribute("extraPaginacion", Paginas.extraBusqueda(busqueda));
+        model.addAttribute("historialAgrupado",
+        filamentoService.agruparHistorial(filamentoService.historialReciente()));
     }
 
     @GetMapping("/{id}/editar")

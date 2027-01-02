@@ -267,68 +267,91 @@
 
                 <!-- 4. Historial reciente de precios y reposiciones -->
                 <div class="auth-card mb-4">
-                    <h5 class="mb-3">Historial reciente de precios y reposiciones</h5>
-                    <p th:if="${#lists.isEmpty(historialReciente)}" class="text-secondary small mb-0">
-                        Aún no hay movimientos registrados.
-                    </p>
-                    <div class="table-responsive" th:unless="${#lists.isEmpty(historialReciente)}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Historial reciente de precios y reposiciones</h5>
+                    </div>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(historialAgrupado)}">
                         <table class="table table-sm align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th>Fecha</th>
-                                    <th>Filamento</th>
+                                    <th>Filamento / Detalle</th>
                                     <th>Tipo</th>
-                                    <th>Detalle / Precio/kg</th>
                                     <th>Motivo</th>
                                     <th class="text-end">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr th:each="h : ${historialReciente}">
+                                <tr th:each="g : ${historialAgrupado}">
                                     <td class="text-nowrap small text-secondary"
-                                        th:text="${h.fecha != null ? #temporals.format(h.fecha, 'dd/MM/yyyy HH:mm') : '—'}">
+                                        th:text="${g.fecha != null ? #temporals.format(g.fecha, 'dd/MM/yyyy HH:mm') : '—'}">
                                         03/12/2026 20:30
                                     </td>
-                                    <td class="fw-semibold"
-                                        th:text="${h.filamento != null ? h.filamento.nombre : 'Filamento eliminado'}">
-                                        PLA</td>
-                                    <td><span class="badge bg-light text-dark border"
-                                            th:text="${h.tipoMovimiento}">CAMBIO_PRECIO</span></td>
-                                    <td class="text-nowrap small">
-                                        <span th:if="${h.tipoMovimiento == 'MERMA_PRUEBA'}"
-                                            class="text-danger fw-semibold"
-                                            th:text="'-' + ${#numbers.formatDecimal(h.gramos != null ? h.gramos : 0.0, 1, 'POINT', 2, 'POINT')} + ' g'">
-                                            -25.0 g
-                                        </span>
-                                        <span th:unless="${h.tipoMovimiento == 'MERMA_PRUEBA'}">
-                                            <span
-                                                th:text="${h.precioKgAnterior != null ? #numbers.formatDecimal(h.precioKgAnterior, 1, 2) + ' €' : '—'}">20,00
-                                                €</span>
-                                            →
-                                            <strong
-                                                th:text="${h.precioKgNuevo != null ? #numbers.formatDecimal(h.precioKgNuevo, 1, 2) + ' €' : '—'}">22,00
-                                                €</strong>
-                                        </span>
-                                    </td>
-                                    <td class="small text-secondary" th:text="${h.motivo != null ? h.motivo : '—'}">—
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <th:block th:if="${h.tipoMovimiento == 'MERMA_PRUEBA'}">
-                                            <form th:action="@{/admin/filamentos/merma/{id}/eliminar(id=${h.id})}"
-                                                method="post" class="d-inline"
-                                                onsubmit="return confirm('¿Quitar este filamento de la merma?');">
-                                                <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger py-0 px-2">Quitar</button>
-                                            </form>
 
-                                            <form th:if="${h.loteId != null && !#strings.isEmpty(h.loteId)}"
-                                                th:action="@{/admin/filamentos/merma/lote/{loteId}/eliminar(loteId=${h.loteId})}"
-                                                method="post" class="d-inline ms-1"
-                                                onsubmit="return confirm('¿Eliminar la merma completa de este lote?');">
-                                                <button type="submit" class="btn btn-sm btn-danger py-0 px-2">Borrar
-                                                    lote</button>
-                                            </form>
-                                        </th:block>
+                                    <td class="small">
+                                        <!-- Si es merma (1 o varios filamentos del mismo loteId) -->
+                                        <div th:if="${g.tipoMovimiento == 'MERMA_PRUEBA'}"
+                                            class="d-flex flex-column gap-1">
+                                            <div th:each="it : ${g.items}"
+                                                class="d-flex align-items-center justify-content-between gap-2">
+                                                <div>
+                                                    <span class="fw-semibold" th:text="${it.filamentoNombre}">PLA</span>
+                                                    <span class="text-danger fw-semibold ms-1"
+                                                        th:text="'-' + ${#numbers.formatDecimal(it.gramos != null ? it.gramos : 0, 1, 'COMMA', 2, 'COMMA')} + ' g'">
+                                                        -8,54 g
+                                                    </span>
+                                                </div>
+                                                <form th:action="@{/admin/filamentos/merma/{id}/eliminar(id=${it.id})}"
+                                                    method="post" class="d-inline"
+                                                    onsubmit="return confirm('¿Quitar este filamento de la merma?');">
+                                                    <button type="submit"
+                                                        class="btn btn-sm btn-pill btn-borde py-0 px-2">Quitar</button>
+                                                </form>
+                                            </div>
+                                            <div th:if="${g.loteId != null}" class="text-secondary"
+                                                style="font-size: 0.78rem;">
+                                                Total lote:
+                                                <strong
+                                                    th:text="'-' + ${#numbers.formatDecimal(g.totalGramos, 1, 'COMMA', 2, 'COMMA')} + ' g'">
+                                                    -20,00 g
+                                                </strong>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cambio de precio u otro movimiento -->
+                                        <div th:unless="${g.tipoMovimiento == 'MERMA_PRUEBA'}"
+                                            th:with="it=${g.items[0]}">
+                                            <span class="fw-semibold" th:text="${it.filamentoNombre}">PLA</span>
+                                            <span class="text-secondary ms-1">
+                                                <span
+                                                    th:text="${it.precioKgAnterior != null ? #numbers.formatDecimal(it.precioKgAnterior, 1, 2) + ' €' : '—'}">20,00
+                                                    €</span>
+                                                →
+                                                <strong
+                                                    th:text="${it.precioKgNuevo != null ? #numbers.formatDecimal(it.precioKgNuevo, 1, 2) + ' €' : '—'}">22,00
+                                                    €</strong>
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-center align-top pt-2 text-nowrap">
+                                        <span class="badge bg-light text-dark border"
+                                            th:text="${g.tipoMovimiento}">MERMA_PRUEBA</span>
+                                    </td>
+
+                                    <td class="small text-secondary" th:text="${g.motivo != null ? g.motivo : '—'}">—
+                                    </td>
+
+                                    <td class="text-end text-nowrap">
+                                        <form th:if="${g.loteId != null}"
+                                            th:action="@{/admin/filamentos/merma/lote/{loteId}/eliminar(loteId=${g.loteId})}"
+                                            method="post" class="d-inline"
+                                            onsubmit="return confirm('¿Eliminar la merma completa de este lote?');">
+                                            <button type="submit"
+                                                class="btn btn-sm btn-pill btn-pastel-borrar py-0 px-2">
+                                                Borrar lote
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             </tbody>
@@ -392,7 +415,8 @@
                             </tr>
                         </tbody>
                     </table>
-                    <p th:if="${#lists.isEmpty(filamentos)}" class="text-secondary p-3 mb-0">Todavía no hay filamentos
+                    <p th:if="${#lists.isEmpty(filamentos)}" class="text-secondary p-3 mb-0">Todavía no hay
+                        filamentos
                         registrados.</p>
                 </div>
 

@@ -1,6 +1,8 @@
 package com.guaridaludica.guaridaimpresionante.service;
 
 import com.guaridaludica.guaridaimpresionante.controller.FilamentoForm;
+import com.guaridaludica.guaridaimpresionante.dto.HistorialFilamentoDto.Grupo;
+import com.guaridaludica.guaridaimpresionante.dto.HistorialFilamentoDto.Item;
 import com.guaridaludica.guaridaimpresionante.model.Filamento;
 import com.guaridaludica.guaridaimpresionante.model.HistorialFilamento;
 import com.guaridaludica.guaridaimpresionante.model.Producto;
@@ -11,7 +13,9 @@ import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -222,4 +226,53 @@ public class FilamentoService {
         }
         return true;
     }
+
+    public List<Grupo> agruparHistorial(List<HistorialFilamento> registros) {
+    Map<String, List<HistorialFilamento>> porGrupo = new LinkedHashMap<>();
+
+    for (HistorialFilamento h : registros) {
+        boolean esMermaConLote = "MERMA_PRUEBA".equals(h.getTipoMovimiento())
+                && h.getLoteId() != null
+                && !h.getLoteId().isBlank();
+
+        String clave = esMermaConLote ? "lote:" + h.getLoteId() : "row:" + h.getId();
+        porGrupo.computeIfAbsent(clave, k -> new ArrayList<>()).add(h);
+    }
+
+    List<Grupo> resultado = new ArrayList<>();
+    for (Map.Entry<String, List<HistorialFilamento>> entry : porGrupo.entrySet()) {
+        List<HistorialFilamento> grupo = entry.getValue();
+        HistorialFilamento primero = grupo.get(0);
+
+        boolean esLote = "MERMA_PRUEBA".equals(primero.getTipoMovimiento())
+                && primero.getLoteId() != null
+                && !primero.getLoteId().isBlank();
+
+        BigDecimal totalGramos = grupo.stream()
+                .map(h -> h.getGramos() != null ? h.getGramos() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<Item> items = grupo.stream()
+                .map(h -> new Item(
+                        h.getId(),
+                        h.getFilamento() != null ? h.getFilamento().getNombre() : "Filamento eliminado",
+                        h.getTipoMovimiento(),
+                        h.getGramos(),
+                        h.getPrecioKgAnterior(),
+                        h.getPrecioKgNuevo()
+                ))
+                .toList();
+
+        resultado.add(new Grupo(
+                entry.getKey(),
+                esLote ? primero.getLoteId() : null,
+                primero.getFecha(),
+                primero.getTipoMovimiento(),
+                primero.getMotivo(),
+                totalGramos,
+                items
+        ));
+    }
+    return resultado;
+}
 }
