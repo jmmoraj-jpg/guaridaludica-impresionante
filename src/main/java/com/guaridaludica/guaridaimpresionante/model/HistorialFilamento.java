@@ -37,4 +37,10 @@ public class HistorialFilamento {
 
     @Column(name = "fecha", nullable = false)
     private LocalDateTime fecha = LocalDateTime.now();
+
+    @Column(name = "gramos", precision = 8, scale = 2)
+    private BigDecimal gramos;
+
+    @Column(name = "lote_id", length = 36)
+    private String loteId;
 }

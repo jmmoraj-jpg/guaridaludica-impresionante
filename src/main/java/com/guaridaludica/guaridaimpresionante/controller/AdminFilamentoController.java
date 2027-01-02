@@ -12,13 +12,16 @@ import com.guaridaludica.guaridaimpresionante.util.Paginas;
 
 import jakarta.validation.Valid;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -62,17 +65,25 @@ public class AdminFilamentoController {
     private void cargarListado(Model model, int pagina, String q) {
         String busqueda = (q == null || q.isBlank()) ? null : q.trim();
 
-        Page<Filamento> page = Paginas.pedir(pagina, i -> {
-            Pageable pageable = PageRequest.of(i, POR_PAGINA,
-                    Sort.by("nombre").ascending());
-            return busqueda == null
-                    ? filamentoRepository.findAll(pageable)
-                    : filamentoRepository.findByNombreContainingIgnoreCase(busqueda, pageable);
-        });
-
-        List<Filamento> todosFilamentos = filamentoRepository.findAll(Sort.by("nombre").ascending());
         Map<Long, Double> gastadosMap = calcularGramosGastadosPorFilamento();
         Map<Long, Double> costeGastadoMap = new HashMap<>();
+
+        List<Filamento> todosFilamentos = new ArrayList<>(
+                filamentoRepository.findAll(Sort.by("nombre").ascending()));
+
+        // Ordenar de mayor a menor consumo (y a igualdad, por nombre)
+        Comparator<Filamento> porConsumoDesc = (a, b) -> {
+            double ga = gastadosMap.getOrDefault(a.getId(), 0.0);
+            double gb = gastadosMap.getOrDefault(b.getId(), 0.0);
+            int cmp = Double.compare(gb, ga);
+            if (cmp != 0) {
+                return cmp;
+            }
+            String na = a.getNombre() != null ? a.getNombre() : "";
+            String nb = b.getNombre() != null ? b.getNombre() : "";
+            return na.compareToIgnoreCase(nb);
+        };
+        todosFilamentos.sort(porConsumoDesc);
 
         double totalGramosGastados = 0.0;
         double totalCosteGastado = 0.0;
@@ -93,6 +104,28 @@ public class AdminFilamentoController {
             costeGastadoMap.put(f.getId(), coste);
             totalCosteGastado += coste;
         }
+
+        // Filtrado y paginación sobre la lista ya ordenada por consumo
+        List<Filamento> filtrados = busqueda == null
+                ? todosFilamentos
+                : todosFilamentos.stream()
+                        .filter(f -> f.getNombre() != null
+                                && f.getNombre().toLowerCase().contains(busqueda.toLowerCase()))
+                        .toList();
+
+        int totalElementos = filtrados.size();
+        int totalPaginas = Math.max(1, (int) Math.ceil((double) totalElementos / POR_PAGINA));
+        int paginaSegura = Math.max(1, Math.min(pagina, totalPaginas));
+        int inicio = (paginaSegura - 1) * POR_PAGINA;
+        int fin = Math.min(inicio + POR_PAGINA, totalElementos);
+        List<Filamento> contenidoPagina = inicio < fin
+                ? filtrados.subList(inicio, fin)
+                : List.of();
+
+        Page<Filamento> page = new PageImpl<>(
+                contenidoPagina,
+                PageRequest.of(paginaSegura - 1, POR_PAGINA),
+                totalElementos);
 
         model.addAttribute("filamentos", page.getContent());
         model.addAttribute("todosFilamentosResumen", todosFilamentos);
@@ -127,11 +160,12 @@ public class AdminFilamentoController {
     }
 
     // @PostMapping("/{id}/recalcular")
-    // public String recalcular(@PathVariable Long id, RedirectAttributes redirect) {
-    //     int total = filamentoService.recalcularPiezasAfectadas(id);
-    //     redirect.addFlashAttribute("mensaje",
-    //             "Recalculadas " + total + " piezas vinculadas al filamento.");
-    //     return "redirect:/admin/filamentos/" + id + "/editar";
+    // public String recalcular(@PathVariable Long id, RedirectAttributes redirect)
+    // {
+    // int total = filamentoService.recalcularPiezasAfectadas(id);
+    // redirect.addFlashAttribute("mensaje",
+    // "Recalculadas " + total + " piezas vinculadas al filamento.");
+    // return "redirect:/admin/filamentos/" + id + "/editar";
     // }
 
     @PostMapping("/guardar")
@@ -189,6 +223,45 @@ public class AdminFilamentoController {
                 }
             }
         }
+
+        filamentoService.calcularGramosMermasPorFilamento().forEach((filamentoId, gramosMerma) -> {
+            consumidos.merge(filamentoId, gramosMerma, Double::sum);
+        });
+
         return consumidos;
+    }
+
+    // @PostMapping("/merma")
+    // public String merma(@RequestParam Long filamentoId, @RequestParam BigDecimal gramos,
+    //         @RequestParam(required = false) String motivo) {
+    //     filamentoService.registrarMerma(filamentoId, gramos, motivo);
+    //     return "redirect:/admin/filamentos";
+    // }
+
+    @PostMapping("/merma")
+    public String registrarMermaLote(
+            @RequestParam("filamentoId") List<Long> filamentoIds,
+            @RequestParam("gramos") List<BigDecimal> gramosList,
+            @RequestParam(required = false) String motivo,
+            RedirectAttributes redirect) {
+        filamentoService.registrarMermaLote(filamentoIds, gramosList, motivo);
+        redirect.addFlashAttribute("mensaje", "Merma / prueba registrada correctamente.");
+        return "redirect:/admin/filamentos";
+    }
+
+    @PostMapping("/merma/{id}/eliminar")
+    public String eliminarLineaMerma(@PathVariable Long id, RedirectAttributes redirect) {
+        boolean loteEliminado = filamentoService.eliminarLineaMerma(id);
+        redirect.addFlashAttribute("mensaje",
+                loteEliminado ? "Último filamento quitado: merma eliminada por completo."
+                        : "Filamento quitado de la merma.");
+        return "redirect:/admin/filamentos";
+    }
+
+    @PostMapping("/merma/lote/{loteId}/eliminar")
+    public String eliminarLoteMerma(@PathVariable String loteId, RedirectAttributes redirect) {
+        filamentoService.eliminarLoteMerma(loteId);
+        redirect.addFlashAttribute("mensaje", "Merma completa eliminada.");
+        return "redirect:/admin/filamentos";
     }
 }

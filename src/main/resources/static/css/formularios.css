@@ -26,3 +26,28 @@
     border-color: var(--lila) !important;
     box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--lila) 28%, transparent) !important;
 }
+
+/* Pestañas y acciones en tonos pastel (coherentes con btn-menta / btn-borde) */
+.tabs-pastel .nav-link {
+    color: #495057;
+    background-color: #f4f6f5;
+    border: 1px solid #dce6e1;
+}
+
+.tabs-pastel .nav-link.active {
+    color: #1f4d3e;
+    background-color: #d8f0e6;
+    border-color: #b7e2d0;
+    font-weight: 600;
+}
+
+.btn-pastel-borrar {
+    color: #8b3a3a;
+    background-color: #fde8e8;
+    border: 1px solid #f5c2c2;
+}
+
+.btn-pastel-borrar:hover {
+    color: #6e2727;
+    background-color: #fad2d2;
+}

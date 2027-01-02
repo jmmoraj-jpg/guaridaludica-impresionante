@@ -15,7 +15,7 @@
 
                 <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
 
-                <!-- Resumen visual y consumo estimado por color -->
+                <!-- 1. Resumen visual y consumo estimado por color -->
                 <div class="auth-card mb-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <div>
@@ -24,7 +24,7 @@
                                 Calculado según piezas en stock y unidades vendidas. Estimación orientativa.
                             </div>
                         </div>
-                        <div class="d-flex gap-3 small">
+                        <div class="d-flex flex-wrap gap-3 small">
                             <div>
                                 <span class="text-secondary">Total gastado:</span>
                                 <strong
@@ -62,13 +62,13 @@
               rest=${g >= 1000.0 ? 0.0 : (1000.0 - g)}" data-filamento-resumen="true"
                                     th:attr="data-nombre=${f.nombre}, data-gramos=${g}, data-coste=${c}, data-color=${f.colorHex}"
                                     class="border rounded-3 p-2 bg-light">
-                                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                                    <div class="d-flex justify-content-between align-items-center small mb-1 gap-2">
                                         <div class="d-flex align-items-center gap-2">
-                                            <span class="rounded-circle d-inline-block"
+                                            <span class="rounded-circle d-inline-block flex-shrink-0"
                                                 th:style="'width: 12px; height: 12px; background-color: ' + ${f.colorHex} + ';'"></span>
                                             <strong th:text="${f.nombre}">PLA</strong>
                                         </div>
-                                        <span class="text-secondary">
+                                        <span class="text-secondary text-nowrap">
                                             <strong
                                                 th:text="${#numbers.formatDecimal(g, 0, 'POINT', 0, 'POINT')} + ' g'">0
                                                 g</strong>
@@ -96,60 +96,132 @@
                     </p>
                 </div>
 
-                <!-- Tarjeta de formulario (Nuevo / Editar filamento) -->
-                <div class="auth-card mb-4">
-                    <h5 class="mb-3" th:text="${form.id != null} ? 'Editar filamento' : 'Nuevo filamento'">Nuevo
-                        filamento</h5>
+                <!-- 2 & 2b. Acciones: Nuevo/Editar filamento y Merma en pestañas -->
+                <div class="auth-card mb-4"
+                    th:classappend="${form.id != null} ? ' border border-2 border-success' : ''">
+                    <ul class="nav tabs-pastel gap-2 mb-3" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link btn-pill"
+                                th:classappend="${form.id != null || mensajeMerma == null} ? ' active' : ''"
+                                data-bs-toggle="tab" data-bs-target="#tab-filamento" type="button" role="tab"
+                                th:text="${form.id != null} ? 'Editar filamento' : 'Nuevo filamento'">
+                                Nuevo filamento
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link btn-pill"
+                                th:classappend="${form.id == null && mensajeMerma != null} ? ' active' : ''"
+                                data-bs-toggle="tab" data-bs-target="#tab-merma" type="button" role="tab">
+                                Merma / prueba
+                            </button>
+                        </li>
+                        <li class="ms-auto" th:if="${form.id != null}">
+                            <a th:href="@{/admin/filamentos}" class="btn btn-sm btn-pill btn-borde">Cancelar edición</a>
+                        </li>
+                    </ul>
 
-                    <form th:action="@{/admin/filamentos/guardar}" th:object="${form}" method="post" novalidate>
-                        <input type="hidden" th:field="*{id}" />
-
-                        <div class="row g-3 align-items-start">
-                            <div class="col-md-4">
-                                <label for="nombre">Nombre</label>
-                                <input type="text" id="nombre" th:field="*{nombre}" class="form-control"
-                                    placeholder="Ej. PLA Negro Mate">
-                                <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">
+                    <div class="tab-content">
+                        <!-- Pestaña filamento -->
+                        <div class="tab-pane fade"
+                            th:classappend="${form.id != null || mensajeMerma == null} ? ' show active' : ''"
+                            id="tab-filamento" role="tabpanel">
+                            <form th:action="@{/admin/filamentos/guardar}" th:object="${form}" method="post" novalidate>
+                                <input type="hidden" th:field="*{id}" />
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-4">
+                                        <label for="nombre" class="form-label small mb-1">Nombre</label>
+                                        <input type="text" id="nombre" th:field="*{nombre}" class="form-control"
+                                            placeholder="Ej. PLA Negro Mate">
+                                        <div class="error-campo" th:if="${#fields.hasErrors('nombre')}"
+                                            th:errors="*{nombre}"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="colorHex" class="form-label small mb-1">Color (HEX)</label>
+                                        <div class="input-group input-color-grupo">
+                                            <input type="color" id="inputColorPicker"
+                                                class="form-control form-control-color" value="#212529">
+                                            <input type="text" id="inputColorText" class="form-control"
+                                                th:field="*{colorHex}" placeholder="#212529" required>
+                                        </div>
+                                        <div class="error-campo" th:if="${#fields.hasErrors('colorHex')}"
+                                            th:errors="*{colorHex}"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="precioPorKg" class="form-label small mb-1">Precio bobina
+                                            (€/kg)</label>
+                                        <input type="number" id="precioPorKg" th:field="*{precioPorKg}" min="0"
+                                            step="0.01" class="form-control" placeholder="Ej. 20.00">
+                                        <div class="error-campo" th:if="${#fields.hasErrors('precioPorKg')}"
+                                            th:errors="*{precioPorKg}"></div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <label for="motivo" class="form-label small mb-1">Motivo / nota
+                                            (opcional)</label>
+                                        <input type="text" id="motivo" th:field="*{motivo}" maxlength="255"
+                                            class="form-control" placeholder="Ej. Subida proveedor o bobina nueva">
+                                        <div class="error-campo" th:if="${#fields.hasErrors('motivo')}"
+                                            th:errors="*{motivo}"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="submit" class="btn btn-pill btn-menta w-100"
+                                            th:text="${form.id != null} ? 'Actualizar' : 'Crear'">Guardar</button>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <label for="colorHex">Color (Código HEX)</label>
-                                <div class="input-group input-color-grupo">
-                                    <input type="color" id="inputColorPicker" class="form-control form-control-color"
-                                        value="#212529" title="Elige el color">
-                                    <input type="text" id="inputColorText" class="form-control" th:field="*{colorHex}"
-                                        placeholder="#212529" required>
-                                </div>
-                                <div class="error-campo" th:if="${#fields.hasErrors('colorHex')}"
-                                    th:errors="*{colorHex}">
-                                </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <label for="precioPorKg">Precio bobina (€/kg)</label>
-                                <input type="number" id="precioPorKg" th:field="*{precioPorKg}" min="0" step="0.01"
-                                    class="form-control" placeholder="Ej. 20.00">
-                                <div class="error-campo" th:if="${#fields.hasErrors('precioPorKg')}"
-                                    th:errors="*{precioPorKg}"></div>
-                            </div>
-
-                            <div class="col-md-5">
-                                <label for="motivo">Motivo / nota (opcional)</label>
-                                <input type="text" id="motivo" th:field="*{motivo}" maxlength="255" class="form-control"
-                                    placeholder="Ej. Subida proveedor o bobina nueva">
-                                <div class="error-campo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 pt-md-4">
-                                <button type="submit" class="btn btn-pill btn-menta w-100"
-                                    th:text="${form.id != null} ? 'Actualizar' : 'Crear'">Guardar</button>
-                            </div>
+                            </form>
                         </div>
-                    </form>
+
+                        <!-- Pestaña merma multimaterial -->
+                        <div class="tab-pane fade"
+                            th:classappend="${form.id == null && mensajeMerma != null} ? ' show active' : ''"
+                            id="tab-merma" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-secondary small">Uno o varios filamentos con el mismo motivo.</span>
+                                <button type="button" id="btnAddFilaMerma" class="btn btn-sm btn-pill btn-borde">+
+                                    Añadir fila</button>
+                            </div>
+
+                            <form th:action="@{/admin/filamentos/merma}" method="post" id="formMermaLote">
+                                <div id="filasMermaContainer" class="d-flex flex-column gap-2 mb-3">
+                                    <div class="row g-2 align-items-center fila-merma">
+                                        <div class="col-md-7">
+                                            <select name="filamentoId" class="form-select form-select-sm" required>
+                                                <option value="" disabled
+                                                    th:selected="${filamentoSeleccionado == null}">Selecciona una
+                                                    bobina...</option>
+                                                <option th:each="f : ${todosFilamentosResumen}" th:value="${f.id}"
+                                                    th:selected="${filamentoSeleccionado != null && filamentoSeleccionado.id == f.id}"
+                                                    th:text="${f.nombre + (f.activo ? '' : ' (Agotado)')}">PLA</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="number" name="gramos" min="0.01" max="5000" step="0.01"
+                                                class="form-control form-control-sm" placeholder="Gramos (g)" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-danger w-100 btn-quitar-fila"
+                                                disabled>×</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-9">
+                                        <input type="text" id="mermaMotivo" name="motivo" maxlength="255"
+                                            class="form-control form-control-sm"
+                                            placeholder="Motivo del lote (opcional, ej. Benchy / torre)">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="submit" class="btn btn-sm btn-pill btn-menta w-100">Registrar
+                                            merma</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
 
+                <!-- 3. Piezas afectadas -->
                 <div class="auth-card mb-4" th:if="${filamentoSeleccionado != null}">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <div>
@@ -193,7 +265,7 @@
                     </div>
                 </div>
 
-                <!-- Tabla de historial reciente de precios y reposiciones -->
+                <!-- 4. Historial reciente de precios y reposiciones -->
                 <div class="auth-card mb-4">
                     <h5 class="mb-3">Historial reciente de precios y reposiciones</h5>
                     <p th:if="${#lists.isEmpty(historialReciente)}" class="text-secondary small mb-0">
@@ -206,28 +278,57 @@
                                     <th>Fecha</th>
                                     <th>Filamento</th>
                                     <th>Tipo</th>
-                                    <th>Precio/kg</th>
+                                    <th>Detalle / Precio/kg</th>
                                     <th>Motivo</th>
+                                    <th class="text-end">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:each="h : ${historialReciente}">
                                     <td class="text-nowrap small text-secondary"
-                                        th:text="${#temporals.format(h.fecha, 'dd/MM/yyyy HH:mm')}">03/12/2026 20:30
+                                        th:text="${h.fecha != null ? #temporals.format(h.fecha, 'dd/MM/yyyy HH:mm') : '—'}">
+                                        03/12/2026 20:30
                                     </td>
-                                    <td class="fw-semibold" th:text="${h.filamento.nombre}">PLA</td>
+                                    <td class="fw-semibold"
+                                        th:text="${h.filamento != null ? h.filamento.nombre : 'Filamento eliminado'}">
+                                        PLA</td>
                                     <td><span class="badge bg-light text-dark border"
                                             th:text="${h.tipoMovimiento}">CAMBIO_PRECIO</span></td>
                                     <td class="text-nowrap small">
-                                        <span
-                                            th:text="${h.precioKgAnterior != null ? #numbers.formatDecimal(h.precioKgAnterior, 1, 2) + ' €' : '—'}">20,00
-                                            €</span>
-                                        →
-                                        <strong
-                                            th:text="${h.precioKgNuevo != null ? #numbers.formatDecimal(h.precioKgNuevo, 1, 2) + ' €' : '—'}">22,00
-                                            €</strong>
+                                        <span th:if="${h.tipoMovimiento == 'MERMA_PRUEBA'}"
+                                            class="text-danger fw-semibold"
+                                            th:text="'-' + ${#numbers.formatDecimal(h.gramos != null ? h.gramos : 0.0, 1, 'POINT', 1, 'POINT')} + ' g'">
+                                            -25.0 g
+                                        </span>
+                                        <span th:unless="${h.tipoMovimiento == 'MERMA_PRUEBA'}">
+                                            <span
+                                                th:text="${h.precioKgAnterior != null ? #numbers.formatDecimal(h.precioKgAnterior, 1, 2) + ' €' : '—'}">20,00
+                                                €</span>
+                                            →
+                                            <strong
+                                                th:text="${h.precioKgNuevo != null ? #numbers.formatDecimal(h.precioKgNuevo, 1, 2) + ' €' : '—'}">22,00
+                                                €</strong>
+                                        </span>
                                     </td>
                                     <td class="small text-secondary" th:text="${h.motivo != null ? h.motivo : '—'}">—
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <th:block th:if="${h.tipoMovimiento == 'MERMA_PRUEBA'}">
+                                            <form th:action="@{/admin/filamentos/merma/{id}/eliminar(id=${h.id})}"
+                                                method="post" class="d-inline"
+                                                onsubmit="return confirm('¿Quitar este filamento de la merma?');">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger py-0 px-2">Quitar</button>
+                                            </form>
+
+                                            <form th:if="${h.loteId != null && !#strings.isEmpty(h.loteId)}"
+                                                th:action="@{/admin/filamentos/merma/lote/{loteId}/eliminar(loteId=${h.loteId})}"
+                                                method="post" class="d-inline ms-1"
+                                                onsubmit="return confirm('¿Eliminar la merma completa de este lote?');">
+                                                <button type="submit" class="btn btn-sm btn-danger py-0 px-2">Borrar
+                                                    lote</button>
+                                            </form>
+                                        </th:block>
                                     </td>
                                 </tr>
                             </tbody>
@@ -235,7 +336,7 @@
                     </div>
                 </div>
 
-                <!-- Tabla de listado de filamentos -->
+                <!-- 5. Listado de filamentos -->
                 <div class="tabla-admin">
                     <table class="table align-middle mb-0">
                         <thead>
@@ -270,7 +371,7 @@
                                         0.0 g</div>
                                     <div class="small text-warning" th:if="${gastados >= 800.0}">
                                         Quedan ~<span
-                                            th:text="${#numbers.formatDecimal(Math.max(0.0, 1000.0 - gastados), 0, 'POINT', 0, 'POINT')}">200</span>
+                                            th:text="${#numbers.formatDecimal(T(java.lang.Math).max(0.0, 1000.0 - gastados), 0, 'POINT', 0, 'POINT')}">200</span>
                                         g (bobina 1 kg)
                                     </div>
                                 </td>

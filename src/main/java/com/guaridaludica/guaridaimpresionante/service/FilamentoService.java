@@ -11,8 +11,11 @@ import com.guaridaludica.guaridaimpresionante.repository.ProductoRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -82,7 +85,7 @@ public class FilamentoService {
         }
 
         // if (cambioPrecio) {
-        //     precioAjusteService.recalcularPorFilamento(guardado.getId());
+        // precioAjusteService.recalcularPorFilamento(guardado.getId());
         // }
     }
 
@@ -135,5 +138,88 @@ public class FilamentoService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         filamentoRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Double> calcularGramosMermasPorFilamento() {
+        Map<Long, Double> mermas = new HashMap<>();
+        for (Object[] fila : historialFilamentoRepository.sumarGramosMermasPorFilamento()) {
+            Long id = ((Number) fila[0]).longValue();
+            Number suma = (Number) fila[1];
+            mermas.put(id, suma != null ? suma.doubleValue() : 0.0);
+        }
+        return mermas;
+    }
+
+    @Transactional
+    public void registrarMermaLote(List<Long> filamentoIds, List<BigDecimal> gramosList, String motivo) {
+        if (filamentoIds == null || gramosList == null || filamentoIds.isEmpty()
+                || filamentoIds.size() != gramosList.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Debes indicar al menos un filamento y sus gramos");
+        }
+
+        String loteId = UUID.randomUUID().toString();
+        String motivoLimpio = (motivo == null || motivo.isBlank()) ? "Prueba / merma" : motivo.trim();
+        LocalDateTime ahora = LocalDateTime.now();
+        boolean guardadoAlguna = false;
+
+        for (int i = 0; i < filamentoIds.size(); i++) {
+            Long filamentoId = filamentoIds.get(i);
+            BigDecimal gramos = gramosList.get(i);
+            if (filamentoId == null || gramos == null || gramos.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+
+            Filamento f = filamentoRepository.findById(filamentoId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+            BigDecimal precioActual = f.getPrecioPorKg() != null
+                    ? BigDecimal.valueOf(f.getPrecioPorKg()).setScale(2, RoundingMode.HALF_UP)
+                    : null;
+
+            HistorialFilamento h = new HistorialFilamento();
+            h.setFilamento(f);
+            h.setTipoMovimiento("MERMA_PRUEBA");
+            h.setLoteId(loteId);
+            h.setGramos(gramos.setScale(2, RoundingMode.HALF_UP));
+            h.setPrecioKgAnterior(precioActual);
+            h.setPrecioKgNuevo(precioActual);
+            h.setMotivo(motivoLimpio);
+            h.setFecha(ahora);
+            historialFilamentoRepository.save(h);
+            guardadoAlguna = true;
+        }
+
+        if (!guardadoAlguna) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los gramos deben ser mayores que 0");
+        }
+    }
+
+    @Transactional
+    public void eliminarLoteMerma(String loteId) {
+        if (loteId == null || loteId.isBlank()) {
+            return;
+        }
+        historialFilamentoRepository.deleteMermaByLoteId(loteId);
+    }
+
+    @Transactional
+    public boolean eliminarLineaMerma(Long historialId) {
+        HistorialFilamento h = historialFilamentoRepository.findById(historialId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        if (!"MERMA_PRUEBA".equals(h.getTipoMovimiento())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Solo se pueden eliminar mermas");
+        }
+
+        String loteId = h.getLoteId();
+        historialFilamentoRepository.delete(h);
+        historialFilamentoRepository.flush();
+
+        if (loteId != null && !loteId.isBlank()) {
+            return historialFilamentoRepository.countByLoteIdAndTipoMovimiento(loteId, "MERMA_PRUEBA") == 0;
+        }
+        return true;
     }
 }
